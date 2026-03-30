@@ -17,6 +17,12 @@ builder.Services.AddDbContext<AppDbContext>(opt =>
 // Bind Jwt section to JwtConfig POCO
 builder.Services.Configure<JwtConfig>(builder.Configuration.GetSection("Jwt"));
 
+// Fail fast if JWT secret is not configured or too short
+var jwtSecret = builder.Configuration["Jwt:Secret"];
+if (string.IsNullOrWhiteSpace(jwtSecret) || jwtSecret.Length < 32)
+    throw new InvalidOperationException(
+        "Jwt:Secret must be at least 32 characters. Set the Jwt__Secret environment variable.");
+
 // JWT Bearer authentication
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>

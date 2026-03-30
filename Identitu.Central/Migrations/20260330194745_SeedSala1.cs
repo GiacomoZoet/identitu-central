@@ -10,9 +10,9 @@ namespace Identitu.Central.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            // BCrypt hash of "identitu-sala1-secret" (work factor 11)
-            // To regenerate: BCrypt.Net.BCrypt.HashPassword("identitu-sala1-secret", 11)
-            // Store the raw key "identitu-sala1-secret" in your password manager — NEVER commit it.
+            // BCrypt hash of the Sala1 API key (work factor 11).
+            // The raw key is stored in the password manager under "Identitu Sala1 API Key".
+            // To generate a new hash: BCrypt.Net.BCrypt.HashPassword("<new-raw-key>", 11)
             migrationBuilder.InsertData(
                 table: "SalaCredentials",
                 columns: new[] { "SalaId", "ApiKeyHash", "Activo" },

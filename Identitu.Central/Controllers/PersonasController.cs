@@ -81,7 +81,7 @@ public class PersonasController : ControllerBase
                 new { documento = persona.NumeroDocumento },
                 persona);
         }
-        catch (ServiceException ex)
+        catch (ServiceException ex) when (ex.ErrorCode is "DUPLICATE_DOCUMENTO" or "DUPLICATE_HUELLA")
         {
             return Conflict(new ErrorResponse { Error = ex.ErrorCode, Message = ex.Message });
         }
