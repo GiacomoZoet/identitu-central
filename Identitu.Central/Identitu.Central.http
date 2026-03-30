@@ -1,6 +1,0 @@
-@Identitu.Central_HostAddress = http://localhost:5139
-
-GET {{Identitu.Central_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
