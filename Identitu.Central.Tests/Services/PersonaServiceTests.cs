@@ -249,4 +249,130 @@ public class PersonaServiceTests
 
         Assert.Equal("NOT_FOUND", ex.ErrorCode);
     }
+
+    // ── GetByHuella ─────────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task GetByHuella_ActivePersona_ReturnsDto()
+    {
+        using var ctx = CreateContext();
+        ctx.Personas.Add(new Persona
+        {
+            NumeroDocumento = "HUELLA01",
+            Nombre = "Hugo",
+            HuellaHash = "uniqueHash99",
+            Activo = true,
+            FechaRegistro = DateTime.UtcNow,
+            SalaOrigen = "Sala1"
+        });
+        await ctx.SaveChangesAsync();
+
+        var service = new PersonaService(ctx);
+        var dto = await service.GetByHuellaAsync("uniqueHash99");
+
+        Assert.NotNull(dto);
+        Assert.Equal("Hugo", dto!.Nombre);
+    }
+
+    [Fact]
+    public async Task GetByHuella_InactivePersona_ReturnsNull()
+    {
+        using var ctx = CreateContext();
+        ctx.Personas.Add(new Persona
+        {
+            NumeroDocumento = "HUELLA02",
+            Nombre = "Ines",
+            HuellaHash = "inactiveHash",
+            Activo = false,
+            FechaRegistro = DateTime.UtcNow,
+            SalaOrigen = "Sala1"
+        });
+        await ctx.SaveChangesAsync();
+
+        var service = new PersonaService(ctx);
+        var dto = await service.GetByHuellaAsync("inactiveHash");
+
+        Assert.Null(dto);
+    }
+
+    // ── GetSyncAsync ─────────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task GetSyncAsync_ReturnsOnlyPersonasWithCambiosNewerThanDate()
+    {
+        using var ctx = CreateContext();
+        var syncDate = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+        ctx.Personas.Add(new Persona
+        {
+            NumeroDocumento = "SYNC01",
+            Nombre = "New",
+            HuellaHash = "hS1",
+            Activo = true,
+            FechaRegistro = DateTime.UtcNow,
+            SalaOrigen = "Sala1"
+        });
+        ctx.Personas.Add(new Persona
+        {
+            NumeroDocumento = "SYNC02",
+            Nombre = "Old",
+            HuellaHash = "hS2",
+            Activo = true,
+            FechaRegistro = DateTime.UtcNow,
+            SalaOrigen = "Sala1"
+        });
+        ctx.Cambios.Add(new Cambio
+        {
+            TipoCambio = "INSERTAR",
+            NumeroDocumento = "SYNC01",
+            FechaCambio = new DateTime(2026, 1, 15, 0, 0, 0, DateTimeKind.Utc), // AFTER syncDate
+            CambiadoPor = "Sala1"
+        });
+        ctx.Cambios.Add(new Cambio
+        {
+            TipoCambio = "INSERTAR",
+            NumeroDocumento = "SYNC02",
+            FechaCambio = new DateTime(2025, 12, 31, 0, 0, 0, DateTimeKind.Utc), // BEFORE syncDate
+            CambiadoPor = "Sala1"
+        });
+        await ctx.SaveChangesAsync();
+
+        var service = new PersonaService(ctx);
+        var result = await service.GetSyncAsync(syncDate);
+
+        Assert.Single(result);
+        Assert.Equal("SYNC01", result[0].NumeroDocumento);
+    }
+
+    [Fact]
+    public async Task GetSyncAsync_IncludesInactivePersonasWithRecentCambios()
+    {
+        using var ctx = CreateContext();
+        var syncDate = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+        ctx.Personas.Add(new Persona
+        {
+            NumeroDocumento = "SYNC03",
+            Nombre = "Deleted",
+            HuellaHash = "hS3",
+            Activo = false, // inactive (soft-deleted)
+            FechaRegistro = DateTime.UtcNow,
+            SalaOrigen = "Sala1"
+        });
+        ctx.Cambios.Add(new Cambio
+        {
+            TipoCambio = "ELIMINAR",
+            NumeroDocumento = "SYNC03",
+            FechaCambio = new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Utc), // AFTER syncDate
+            CambiadoPor = "Sala1"
+        });
+        await ctx.SaveChangesAsync();
+
+        var service = new PersonaService(ctx);
+        var result = await service.GetSyncAsync(syncDate);
+
+        Assert.Single(result);
+        Assert.Equal("SYNC03", result[0].NumeroDocumento);
+        Assert.False(result[0].Activo); // inactive persona included in sync
+    }
 }
