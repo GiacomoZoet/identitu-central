@@ -14,6 +14,8 @@ public class AppDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
+
         // Persona: unique index on NumeroDocumento, regular index on HuellaHash
         modelBuilder.Entity<Persona>(e =>
         {
