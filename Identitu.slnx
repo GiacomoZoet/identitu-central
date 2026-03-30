@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Identitu.Central.Tests/Identitu.Central.Tests.csproj" />
+  <Project Path="Identitu.Central/Identitu.Central.csproj" />
+</Solution>
