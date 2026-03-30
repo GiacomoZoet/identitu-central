@@ -52,15 +52,17 @@ public class PersonaService
         };
 
         _db.Personas.Add(persona);
+        await _db.SaveChangesAsync(); // gets persona.Id from DB
+
         _db.Cambios.Add(new Cambio
         {
             TipoCambio = "INSERTAR",
             NumeroDocumento = req.NumeroDocumento,
+            PersonaId = persona.Id,
             FechaCambio = DateTime.UtcNow,
             CambiadoPor = salaId,
             Detalle = $"Persona registrada desde {salaId}"
         });
-
         await _db.SaveChangesAsync();
         return PersonaDto.From(persona);
     }
@@ -72,7 +74,14 @@ public class PersonaService
             ?? throw new ServiceException("NOT_FOUND", "Persona not found or inactive.");
 
         if (req.Nombre != null) persona.Nombre = req.Nombre;
-        if (req.HuellaHash != null) persona.HuellaHash = req.HuellaHash;
+        if (req.HuellaHash != null)
+        {
+            // Check new hash doesn't already belong to a different persona
+            if (await _db.Personas.AnyAsync(p => p.HuellaHash == req.HuellaHash && p.NumeroDocumento != documento))
+                throw new ServiceException("DUPLICATE_HUELLA",
+                    "A persona with this fingerprint hash already exists.");
+            persona.HuellaHash = req.HuellaHash;
+        }
 
         _db.Cambios.Add(new Cambio
         {

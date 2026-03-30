@@ -250,6 +250,37 @@ public class PersonaServiceTests
         Assert.Equal("NOT_FOUND", ex.ErrorCode);
     }
 
+    [Fact]
+    public async Task UpdateAsync_DuplicateHuella_ThrowsServiceException()
+    {
+        using var ctx = CreateContext();
+        ctx.Personas.Add(new Persona
+        {
+            NumeroDocumento = "UPD01",
+            Nombre = "Person A",
+            HuellaHash = "existingHash",
+            Activo = true,
+            FechaRegistro = DateTime.UtcNow,
+            SalaOrigen = "Sala1"
+        });
+        ctx.Personas.Add(new Persona
+        {
+            NumeroDocumento = "UPD02",
+            Nombre = "Person B",
+            HuellaHash = "otherHash",
+            Activo = true,
+            FechaRegistro = DateTime.UtcNow,
+            SalaOrigen = "Sala1"
+        });
+        await ctx.SaveChangesAsync();
+
+        var service = new PersonaService(ctx);
+        var ex = await Assert.ThrowsAsync<ServiceException>(
+            () => service.UpdateAsync("UPD02", new UpdatePersonaRequest { HuellaHash = "existingHash" }, "Sala1"));
+
+        Assert.Equal("DUPLICATE_HUELLA", ex.ErrorCode);
+    }
+
     // ── GetByHuella ─────────────────────────────────────────────────────────
 
     [Fact]
