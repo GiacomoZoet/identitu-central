@@ -37,7 +37,4 @@ public class SystemUser
 
     [Column("code")]
     public string Code { get; set; } = "";
-
-    [Column("password_hash")]
-    public string? PasswordHash { get; set; }
 }

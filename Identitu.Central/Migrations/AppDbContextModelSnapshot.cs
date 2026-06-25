@@ -313,10 +313,6 @@ namespace Identitu.Central.Migrations
                         .HasColumnType("longtext")
                         .HasColumnName("password");
 
-                    b.Property<string>("PasswordHash")
-                        .HasColumnType("longtext")
-                        .HasColumnName("password_hash");
-
                     b.Property<int>("Rol")
                         .HasColumnType("int")
                         .HasColumnName("rol");
