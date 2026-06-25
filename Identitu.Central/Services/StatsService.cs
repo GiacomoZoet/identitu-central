@@ -50,8 +50,8 @@ public class StatsService
             .Select(g => new VisitorDto
             {
                 Code = g.Key,
-                Name = g.Max(x => x.Name),
-                Surname = g.Max(x => x.Surname),
+                Name = g.Max(x => x.Name) ?? "",
+                Surname = g.Max(x => x.Surname) ?? "",
                 EntryCount = g.Count(),
                 FirstSeen = g.Min(x => x.Fecha),
                 LastSeen = g.Max(x => x.Fecha)

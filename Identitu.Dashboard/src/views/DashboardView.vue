@@ -13,7 +13,7 @@
           <option v-for="s in salas" :key="s" :value="s">{{ s }}</option>
         </select>
       </label>
-      <button @click="load" :disabled="busy">Apply</button>
+      <button @click="apply" :disabled="busy">Apply</button>
     </section>
 
     <p v-if="error" class="error">{{ error }}</p>
@@ -94,6 +94,7 @@ async function loadSalas() {
   if (res.ok) salas.value = await res.json()
 }
 
+function apply() { page.value = 1; load() }
 function next() { page.value++; load() }
 function prev() { if (page.value > 1) { page.value--; load() } }
 function signOut() { auth.logout(); router.push({ name: 'login' }) }

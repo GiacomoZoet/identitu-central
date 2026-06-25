@@ -4,7 +4,7 @@
     <form @submit.prevent="submit">
       <label>Login <input v-model="login" autocomplete="username" /></label>
       <label>Password
-        <input v-model="password" type="password" autocomplete="current-password" />
+        <input v-model="password" type="password" autocomplete="current-password" required minlength="8" />
       </label>
       <p v-if="needsPassword" class="hint">
         First login — choose a password. Submitting will set it, then log you in.
