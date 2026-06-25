@@ -3,7 +3,7 @@
     <div class="dash-head">
       <div>
         <h1>Actividad</h1>
-        <p class="dash-sub">Eventos de acceso en tus Salas, {{ from }} → {{ to }}</p>
+        <p class="dash-sub">Eventos de acceso en tus Salas, {{ fmtDate(from) }} → {{ fmtDate(to) }}</p>
       </div>
     </div>
 
@@ -102,6 +102,11 @@ const statAvg = computed(() =>
 const pageCount = computed(() => Math.max(1, Math.ceil(total.value / pageSize)))
 
 const fmt = (n: number) => n.toLocaleString('es-ES')
+// 'YYYY-MM-DD' -> 'dd/mm/yyyy' without timezone shifts.
+const fmtDate = (iso: string) => {
+  const [y, m, d] = iso.split('-')
+  return y && m && d ? `${d}/${m}/${y}` : iso
+}
 
 function rangeParams() {
   const p = new URLSearchParams({ from: `${from.value}T00:00:00`, to: `${to.value}T23:59:59` })
