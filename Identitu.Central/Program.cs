@@ -41,12 +41,15 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("Owner", policy => policy.RequireClaim("role", "owner"));
+});
 
-// Register services (scoped = one instance per HTTP request, like Flask's g)
-builder.Services.AddScoped<AuthService>();
-builder.Services.AddScoped<PersonaService>();
-builder.Services.AddScoped<EntradaService>();
+builder.Services.AddSingleton<AuthService>();
+builder.Services.AddScoped<ClientService>();
+builder.Services.AddScoped<AccessService>();
+builder.Services.AddScoped<OwnerAuthService>();
 
 var app = builder.Build();
 
