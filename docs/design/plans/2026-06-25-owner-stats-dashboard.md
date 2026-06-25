@@ -3,7 +3,7 @@
 
 **Goal:** Give casino owners a Vue dashboard to log in and review, for a chosen date range, the list of access entries and the distinct visitors across all salas.
 
-**Architecture:** Add owner authentication (new bcrypt `password_hash` on the existing `users` table) and read-only stats endpoints to the existing `Identitu.Central` .NET API, then build a separate Vue 3 + Vite SPA in `/Identitu.Dashboard` that consumes them. Owner JWTs carry a `role=owner` claim and are authorized by an `Owner` policy, kept separate from existing sala tokens.
+**Architecture:** Add owner authentication (bcrypt over the **existing** `users.password` column — no schema change, since the DB pre-exists and is not EF-managed) and read-only stats endpoints to the existing `Identitu.Central` .NET API, then build a separate Vue 3 + Vite SPA in `/Identitu.Dashboard` that consumes them. Owner JWTs carry a `role=owner` claim and are authorized by an `Owner` policy, kept separate from existing sala tokens.
 
 **Tech Stack:** ASP.NET Core (.NET 10), EF Core 9 + Pomelo (MySQL), BCrypt.Net-Next, xUnit + EF InMemory; Vue 3 + Vite + TypeScript, Vue Router, Pinia, Vitest.
 
@@ -22,9 +22,9 @@
 ## File Structure
 
 **Backend (`Identitu.Central`):**
-- `Models/SystemUser.cs` — add `PasswordHash` (`password_hash`, nullable).
-- `Data/AppDbContext.cs` — map the new column (no behavior change beyond the property).
-- `Migrations/*_AddUserPasswordHash.cs` — generated.
+- **No schema change / no migration.** The DB pre-exists and is not EF-managed; owner
+  auth reuses the existing `SystemUser.Password` (`password` column). `SystemUser` already
+  has the `Password` property — nothing to add.
 - `Services/OwnerAuthService.cs` (new) — owner login + first-login set-password + owner JWT.
 - `Services/OwnerLoginResult.cs` (new) — result type for login outcomes.
 - `Services/StatsService.cs` (new) — entries/visitors/salas queries over `controlstatics`.
@@ -84,91 +84,15 @@ git commit -m "test: remove stale tests for removed Persona/Cambio schema"
 
 ---
 
-## Task 2: Add `password_hash` to the users table
+## Task 2: (removed — no schema change)
 
-**Files:**
-- Modify: `Identitu.Central/Models/SystemUser.cs`
-- Test: `Identitu.Central.Tests/Services/SystemUserSchemaTests.cs` (new)
-- Generated: `Identitu.Central/Migrations/*_AddUserPasswordHash.cs`
-
-**Interfaces:**
-- Produces: `SystemUser.PasswordHash` (`string?`, column `password_hash`), consumed by Task 3.
-
-- [ ] **Step 1: Write the failing test**
-
-Create `Identitu.Central.Tests/Services/SystemUserSchemaTests.cs`:
-
-```csharp
-using Identitu.Central.Data;
-using Identitu.Central.Models;
-using Microsoft.EntityFrameworkCore;
-
-namespace Identitu.Central.Tests.Services;
-
-public class SystemUserSchemaTests
-{
-    private static AppDbContext CreateContext() =>
-        new(new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(Guid.NewGuid().ToString())
-            .Options);
-
-    [Fact]
-    public async Task PasswordHash_PersistsAndDefaultsToNull()
-    {
-        using var ctx = CreateContext();
-        ctx.SystemUsers.Add(new SystemUser { Login = "admin", Rol = 1 });
-        await ctx.SaveChangesAsync();
-
-        var loaded = await ctx.SystemUsers.SingleAsync(u => u.Login == "admin");
-        Assert.Null(loaded.PasswordHash);
-
-        loaded.PasswordHash = "hash";
-        await ctx.SaveChangesAsync();
-        Assert.Equal("hash", (await ctx.SystemUsers.SingleAsync(u => u.Login == "admin")).PasswordHash);
-    }
-}
-```
-
-- [ ] **Step 2: Run the test to verify it fails**
-
-Run: `dotnet test Identitu.slnx --nologo`
-Expected: FAIL — `SystemUser` has no `PasswordHash` member (compile error).
-
-- [ ] **Step 3: Add the property**
-
-In `Identitu.Central/Models/SystemUser.cs`, add after the `Code` property:
-
-```csharp
-    [Column("password_hash")]
-    public string? PasswordHash { get; set; }
-```
-
-- [ ] **Step 4: Run the test to verify it passes**
-
-Run: `dotnet test Identitu.slnx --nologo`
-Expected: PASS.
-
-- [ ] **Step 5: Scaffold the EF migration**
-
-Pomelo's design-time factory uses a fixed server version, so this needs no live database.
-
-Run:
-```bash
-IDENTITU_DESIGN_CS="Server=localhost;Database=identitu_design;User=root;Password=root;" \
-dotnet ef migrations add AddUserPasswordHash --project Identitu.Central
-```
-Expected: a new file `Identitu.Central/Migrations/<timestamp>_AddUserPasswordHash.cs` whose `Up` calls `migrationBuilder.AddColumn<string>(name: "password_hash", table: "users", nullable: true)`.
-
-> Applying it to a real DB (`dotnet ef database update`) requires a running MySQL and is a deploy step, not part of this task.
-
-- [ ] **Step 6: Commit**
-
-```bash
-git add Identitu.Central/Models/SystemUser.cs \
-        Identitu.Central/Migrations/ \
-        Identitu.Central.Tests/Services/SystemUserSchemaTests.cs
-git commit -m "feat: add nullable password_hash to users table"
-```
+**This task is intentionally empty.** The original plan added a `password_hash`
+column via an EF migration. That was reverted: the Identitu database **pre-exists
+and is not EF-managed**, so auto-generated migrations are unsafe (the generated
+migration also tried to CREATE the already-existing `fingers_sp` table, which would
+fail against the real DB). Owner auth instead reuses the existing `users.password`
+column with bcrypt (see Task 3). `SystemUser` already has the `Password` property, so
+there is nothing to implement here. Skip to Task 3.
 
 ---
 
@@ -180,7 +104,7 @@ git commit -m "feat: add nullable password_hash to users table"
 - Test: `Identitu.Central.Tests/Services/OwnerAuthServiceTests.cs`
 
 **Interfaces:**
-- Consumes: `SystemUser.PasswordHash` (Task 2); `JwtConfig` (existing, in `Services/JwtConfig.cs`).
+- Consumes: `SystemUser.Password` (existing `password` column); `JwtConfig` (existing, in `Services/JwtConfig.cs`).
 - Produces:
   - `enum OwnerLoginStatus { Success, InvalidCredentials, PasswordNotSet }`
   - `OwnerLoginResult { OwnerLoginStatus Status; string? Token; }`
@@ -253,7 +177,7 @@ public class OwnerAuthServiceTests
         ctx.SystemUsers.Add(new SystemUser
         {
             Login = "admin", Rol = 1,
-            PasswordHash = BCrypt.Net.BCrypt.HashPassword("pw")
+            Password = BCrypt.Net.BCrypt.HashPassword("pw")
         });
         await ctx.SaveChangesAsync();
 
@@ -270,7 +194,7 @@ public class OwnerAuthServiceTests
         ctx.SystemUsers.Add(new SystemUser
         {
             Login = "admin", Rol = 1,
-            PasswordHash = BCrypt.Net.BCrypt.HashPassword("pw")
+            Password = BCrypt.Net.BCrypt.HashPassword("pw")
         });
         await ctx.SaveChangesAsync();
 
@@ -286,7 +210,7 @@ public class OwnerAuthServiceTests
         ctx.SystemUsers.Add(new SystemUser
         {
             Login = "caja", Rol = 2,
-            PasswordHash = BCrypt.Net.BCrypt.HashPassword("pw")
+            Password = BCrypt.Net.BCrypt.HashPassword("pw")
         });
         await ctx.SaveChangesAsync();
 
@@ -296,10 +220,11 @@ public class OwnerAuthServiceTests
     }
 
     [Fact]
-    public async Task Login_NullHash_ReturnsPasswordNotSet()
+    public async Task Login_LegacyPassword_ReturnsPasswordNotSet()
     {
         using var ctx = CreateContext();
-        ctx.SystemUsers.Add(new SystemUser { Login = "admin", Rol = 1, PasswordHash = null });
+        // Legacy non-bcrypt value (8-byte DES base64), as found in the real users table
+        ctx.SystemUsers.Add(new SystemUser { Login = "admin", Rol = 1, Password = "snw0/KiciB0=" });
         await ctx.SaveChangesAsync();
 
         var result = await Service(ctx).LoginAsync("admin", "anything");
@@ -308,10 +233,10 @@ public class OwnerAuthServiceTests
     }
 
     [Fact]
-    public async Task SetPassword_WhenNull_SetsHashAndAllowsLogin()
+    public async Task SetPassword_OverLegacy_SetsHashAndAllowsLogin()
     {
         using var ctx = CreateContext();
-        ctx.SystemUsers.Add(new SystemUser { Login = "admin", Rol = 1, PasswordHash = null });
+        ctx.SystemUsers.Add(new SystemUser { Login = "admin", Rol = 1, Password = "snw0/KiciB0=" });
         await ctx.SaveChangesAsync();
 
         var ok = await Service(ctx).SetPasswordAsync("admin", "newpw");
@@ -328,7 +253,7 @@ public class OwnerAuthServiceTests
         ctx.SystemUsers.Add(new SystemUser
         {
             Login = "admin", Rol = 1,
-            PasswordHash = BCrypt.Net.BCrypt.HashPassword("pw")
+            Password = BCrypt.Net.BCrypt.HashPassword("pw")
         });
         await ctx.SaveChangesAsync();
 
@@ -379,9 +304,11 @@ public class OwnerAuthService
 
         if (user == null)
             return OwnerLoginResult.InvalidCredentials;
-        if (string.IsNullOrEmpty(user.PasswordHash))
+        // The legacy `password` values are an unverifiable non-bcrypt scheme; treat the
+        // account as having no usable password until an owner sets a bcrypt one.
+        if (!IsBcryptHash(user.Password))
             return OwnerLoginResult.PasswordNotSet;
-        if (!BCrypt.Net.BCrypt.Verify(password, user.PasswordHash))
+        if (!BCrypt.Net.BCrypt.Verify(password, user.Password))
             return OwnerLoginResult.InvalidCredentials;
 
         return OwnerLoginResult.Success(GenerateToken(user));
@@ -392,13 +319,19 @@ public class OwnerAuthService
         var user = await _db.SystemUsers
             .FirstOrDefaultAsync(u => u.Login == login && u.Rol == _ownerRol);
 
-        if (user == null || !string.IsNullOrEmpty(user.PasswordHash))
+        // Bootstrap only: allowed while the stored value is still the legacy (non-bcrypt)
+        // value. Once a bcrypt password exists we refuse to overwrite it here.
+        if (user == null || IsBcryptHash(user.Password))
             return false;
 
-        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(newPassword);
+        user.Password = BCrypt.Net.BCrypt.HashPassword(newPassword);
         await _db.SaveChangesAsync();
         return true;
     }
+
+    private static bool IsBcryptHash(string? value) =>
+        !string.IsNullOrEmpty(value) &&
+        (value.StartsWith("$2a$") || value.StartsWith("$2b$") || value.StartsWith("$2y$"));
 
     private string GenerateToken(SystemUser user)
     {
@@ -427,7 +360,7 @@ public class OwnerAuthService
 - [ ] **Step 5: Run the tests to verify they pass**
 
 Run: `dotnet test Identitu.slnx --nologo`
-Expected: PASS (all 6 OwnerAuthService tests + Task 2 test).
+Expected: PASS (all 6 OwnerAuthService tests).
 
 - [ ] **Step 6: Commit**
 

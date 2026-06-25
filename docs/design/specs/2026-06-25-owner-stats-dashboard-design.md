@@ -38,7 +38,7 @@ on the same endpoints later.
 |---|---|
 | Tenancy | One shared DB. **All owners see all salas** — no per-owner scoping in MVP. |
 | Owner identity | Existing `users` table; `rol = 1` = owner (the allowed rol is configurable). |
-| Owner auth | New **bcrypt** `password_hash` column on `users`. Owners set a password on first login (bootstrap), since legacy passwords are unusable. |
+| Owner auth | **Reuse the existing `users.password` column** with **bcrypt** — no schema change. The DB pre-exists and is not EF-managed, so we add no columns/migrations. Owners set a password on first login (bootstrap), which overwrites the dead legacy value; a stored value is "usable" only if it's a bcrypt hash (starts with `$2`). |
 | MVP product | Date range → entries list + visitors list. Charts/demographics later. |
 | Stack & location | **Vue 3 + Vite + TypeScript** SPA in a new sibling folder `/Identitu.Dashboard` in this repo. |
 
@@ -62,20 +62,25 @@ existing sala endpoints continue to require a sala token.
 
 ## Backend changes (`Identitu.Central`)
 
-### Migration
-- Add nullable `password_hash` (varchar, bcrypt) to `users`. Leave legacy `password`
-  untouched. Update `SystemUser` model + `AppDbContext` mapping + snapshot.
+### Schema
+- **No schema change.** The database pre-exists and is not EF-managed; auto-generated
+  migrations are unsafe here (they try to re-create already-existing tables such as
+  `fingers_sp`). Owner auth reuses the existing `users.password` column. A bcrypt hash
+  is 60 chars and fits the existing `varchar(255)`. We treat a stored value as a usable
+  credential only when it is a bcrypt hash (prefix `$2a$`/`$2b$`/`$2y$`); the legacy
+  non-bcrypt values are treated as "no password set".
 
 ### Auth
 - `POST /api/auth/owner/login` `{ login, password }`
   - Look up `users` where `login = ?` and `rol = <ownerRol>` (default 1, configurable).
-  - If `password_hash` is null → respond `409 PASSWORD_NOT_SET` (client routes to set-password).
-  - Verify with `BCrypt.Verify(password, password_hash)`; on success issue JWT with
+  - If `password` is not a bcrypt hash (empty or legacy value) → respond `409 PASSWORD_NOT_SET` (client routes to set-password).
+  - Verify with `BCrypt.Verify(password, user.Password)`; on success issue JWT with
     claims `sub=login`, `role=owner`. Reuse `JwtConfig`/secret + 8h expiry.
   - Failure → `401 INVALID_CREDENTIALS`.
 - `POST /api/auth/owner/set-password` `{ login, newPassword }`
-  - Allowed **only** when the user exists, `rol = <ownerRol>`, and `password_hash` is null
-    (one-time bootstrap). Hash with bcrypt, persist. Returns 204.
+  - Allowed **only** when the user exists, `rol = <ownerRol>`, and the stored `password`
+    is **not** already a bcrypt hash (one-time bootstrap over the legacy value). Hash with
+    bcrypt, overwrite `password`, persist. Returns 204.
   - Rationale: legacy passwords can't be verified, so first-time owners need a way to
     establish a usable credential. A full admin-managed reset flow is future work.
 - Authorization policies: `"Owner"` policy (requires `role=owner`) on stats endpoints;
@@ -136,8 +141,8 @@ When the endpoints are added, update **all** of:
 - **Backend** (xUnit + EF InMemory, matching existing test style):
   - `StatsService`: date-range filtering (inclusive bounds), sala filter, pagination
     (total/page/pageSize), visitor grouping (entryCount/firstSeen/lastSeen).
-  - Owner auth: bcrypt verify success/failure, `rol` filter, `null` hash → bootstrap
-    path, set-password rejected once a hash exists.
+  - Owner auth: bcrypt verify success/failure, `rol` filter, legacy/non-bcrypt
+    `password` → bootstrap path, set-password rejected once a bcrypt hash exists.
 - **Frontend** (Vitest + Vue Test Utils, light for MVP):
   - auth store (token persistence, 401 handling), table rendering smoke tests.
 
