@@ -17,13 +17,13 @@
   --border: #e6e9f0;
   --border-strong: #d6dbe6;
 
-  /* Accent — indigo/violet */
-  --accent: #4f46e5;
-  --accent-hover: #4338ca;
-  --accent-active: #3730a3;
-  --accent-contrast: #ffffff;
-  --accent-soft: rgba(79, 70, 229, 0.10);
-  --accent-ring: rgba(79, 70, 229, 0.32);
+  /* Accent — sky blue */
+  --accent: #48b3e3;
+  --accent-hover: #2f9fd4;
+  --accent-active: #2789bb;
+  --accent-contrast: #06314a;
+  --accent-soft: rgba(72, 179, 227, 0.12);
+  --accent-ring: rgba(72, 179, 227, 0.38);
 
   /* Status */
   --success: #15803d;
@@ -68,12 +68,12 @@
   --border: #242a37;
   --border-strong: #323a4b;
 
-  --accent: #7c79f5;
-  --accent-hover: #918ef7;
-  --accent-active: #6b67ef;
-  --accent-contrast: #0b0d12;
-  --accent-soft: rgba(124, 121, 245, 0.14);
-  --accent-ring: rgba(124, 121, 245, 0.40);
+  --accent: #5cc0ea;
+  --accent-hover: #76cbee;
+  --accent-active: #45b1e2;
+  --accent-contrast: #06222f;
+  --accent-soft: rgba(92, 192, 234, 0.16);
+  --accent-ring: rgba(92, 192, 234, 0.45);
 
   --success: #4ade80;
   --success-soft: rgba(74, 222, 128, 0.14);
