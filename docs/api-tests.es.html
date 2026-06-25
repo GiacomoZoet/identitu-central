@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Identitu Central — Referencia de Tests de API</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3350;
+      --accent: #6c8fff;
+      --accent2: #a78bfa;
+      --green: #4ade80;
+      --red: #f87171;
+      --yellow: #fbbf24;
+      --orange: #fb923c;
+      --text: #e2e8f0;
+      --muted: #8892aa;
+      --code-bg: #131622;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      padding: 2rem 1rem 5rem;
+    }
+
+    .container { max-width: 900px; margin: 0 auto; }
+
+    header {
+      text-align: center;
+      padding: 3rem 0 2.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 3rem;
+    }
+    header h1 { font-size: 2rem; font-weight: 700; color: #fff; letter-spacing: -0.5px; }
+    header h1 span { color: var(--accent); }
+    header p { color: var(--muted); margin-top: 0.5rem; font-size: 1rem; }
+    .badge {
+      display: inline-block;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.2rem 0.75rem;
+      font-size: 0.78rem;
+      color: var(--accent);
+      margin: 0.2rem;
+    }
+    .badges { margin-top: 0.9rem; }
+
+    /* ── Títulos de sección ── */
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #fff;
+      margin: 2.5rem 0 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .section-num {
+      background: var(--accent);
+      color: #000;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border-radius: 999px;
+      width: 1.5rem;
+      height: 1.5rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ── Tarjeta de petición ── */
+    .req {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 1.2rem;
+      overflow: hidden;
+    }
+    .req-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.9rem 1.2rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .req-title { font-weight: 600; color: #fff; font-size: 0.92rem; flex: 1; }
+    .req-url {
+      font-family: "SF Mono", "Fira Code", monospace;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .req-body { padding: 1.1rem 1.2rem; display: block; }
+
+    /* ── Badges de método ── */
+    .method {
+      display: inline-block;
+      border-radius: 5px;
+      padding: 0.15rem 0.55rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      font-family: monospace;
+      letter-spacing: 0.04em;
+      min-width: 54px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .GET    { background: #1a3a2a; color: var(--green); }
+    .POST   { background: #2a2010; color: var(--yellow); }
+    .PUT    { background: #1a1f3a; color: var(--accent); }
+    .DELETE { background: #3a1a1a; color: var(--red); }
+
+    /* ── Badges de estado ── */
+    .status {
+      display: inline-block;
+      border-radius: 5px;
+      padding: 0.1rem 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-family: monospace;
+      flex-shrink: 0;
+    }
+    .s200 { background: #1a3a2a; color: var(--green); }
+    .s201 { background: #1a3a2a; color: var(--green); }
+    .s204 { background: #1a3a2a; color: var(--green); }
+    .s400 { background: #2a2010; color: var(--yellow); }
+    .s401 { background: #3a1a1a; color: var(--red); }
+    .s404 { background: #3a1a1a; color: var(--red); }
+    .s409 { background: #2a1a2a; color: var(--accent2); }
+
+    /* ── Bloques de código ── */
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+      font-family: "SF Mono", "Fira Code", monospace;
+      font-size: 0.8rem;
+      line-height: 1.8;
+      overflow-x: auto;
+      margin: 0;
+    }
+    .str  { color: var(--green); }
+    .num  { color: var(--yellow); }
+    .key  { color: var(--accent); }
+    .cmt  { color: #4a5568; font-style: italic; }
+    .bool { color: var(--accent2); }
+
+    /* ── Layout petición/respuesta ── */
+    .rr {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.9rem;
+    }
+    @media (max-width: 640px) { .rr { grid-template-columns: 1fr; } }
+
+    .rr-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.4rem;
+    }
+
+    /* ── Descripción ── */
+    .desc {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 0.9rem;
+      line-height: 1.6;
+    }
+    .desc strong { color: var(--text); }
+
+    /* ── Caja de nota ── */
+    .note {
+      background: #1a1f3a;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 0.75rem 1rem;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 1.2rem;
+    }
+    .note strong { color: var(--text); }
+
+    /* ── Pasos de configuración ── */
+    .setup-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      padding-bottom: 0.3rem;
+    }
+    .step-line {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .step-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #000;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-connector {
+      width: 2px;
+      flex: 1;
+      min-height: 24px;
+      background: var(--border);
+      margin: 3px 0;
+    }
+    .step-body {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.8rem 1rem;
+      margin-bottom: 0.5rem;
+      flex: 1;
+    }
+    .step-title { font-weight: 600; color: #fff; font-size: 0.88rem; }
+    .step-detail { font-size: 0.82rem; color: var(--muted); margin-top: 0.3rem; }
+    code {
+      font-family: "SF Mono", "Fira Code", monospace;
+      font-size: 0.85em;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.1em 0.35em;
+      color: var(--accent);
+    }
+
+    hr { border: none; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+
+    /* ── Tabla de variables ── */
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th {
+      text-align: left;
+      padding: 0.5rem 1rem;
+      background: var(--surface2);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    td { padding: 0.65rem 1rem; border-top: 1px solid var(--border); vertical-align: top; }
+    tr:hover td { background: var(--surface); }
+    td:first-child { font-family: monospace; color: var(--accent); font-size: 0.85rem; }
+    td:last-child { color: var(--muted); font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1><span>Identitu</span> Central — Referencia de Tests de API</h1>
+    <p>Las 29 peticiones con cuerpos, respuestas esperadas y explicaciones</p>
+    <div class="badges">
+      <span class="badge">URL base: http://localhost:5139</span>
+      <span class="badge">Auth: JWT Bearer</span>
+      <span class="badge">29 peticiones · 7 grupos</span>
+    </div>
+  </header>
+
+  <!-- ── Configuración ── -->
+  <div class="section-title">
+    <span class="section-num">0</span> Antes de empezar
+  </div>
+
+  <div class="note">
+    <strong>Ejecutar en orden.</strong> Cada grupo construye el estado del que depende el siguiente. Los grupos 1–4 deben ejecutarse de arriba a abajo. El grupo 5 (casos de error) puede ejecutarse en cualquier momento después de obtener un token de sala. Los grupos 6–7 son independientes y requieren un token de propietario obtenido en el grupo 6.
+  </div>
+
+  <div class="setup-steps">
+    <div class="step">
+      <div class="step-line">
+        <div class="step-dot">1</div>
+        <div class="step-connector"></div>
+      </div>
+      <div class="step-body">
+        <div class="step-title">Inicia el servidor</div>
+        <div class="step-detail"><code>cd Identitu.Central &amp;&amp; dotnet run</code> — escucha en el puerto 5139</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-line">
+        <div class="step-dot">2</div>
+        <div class="step-connector"></div>
+      </div>
+      <div class="step-body">
+        <div class="step-title">Configura <code>{{apiKey}}</code> en las variables de la colección</div>
+        <div class="step-detail">Valor actual: <code>TotemKey2026</code></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-line">
+        <div class="step-dot">3</div>
+        <div class="step-connector"></div>
+      </div>
+      <div class="step-body">
+        <div class="step-title">Ejecuta <strong>0.2 Obtener token</strong></div>
+        <div class="step-detail">El script de test captura automáticamente el JWT en <code>{{token}}</code> — todas las peticiones posteriores lo envían automáticamente mediante la autenticación Bearer de la colección.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-line">
+        <div class="step-dot">4</div>
+      </div>
+      <div class="step-body">
+        <div class="step-title">Ejecuta los grupos 1 → 5 en orden</div>
+        <div class="step-detail">Usa <strong>Run collection</strong> o haz clic en cada petición manualmente.</div>
+      </div>
+    </div>
+  </div>
+
+  <br>
+  <table>
+    <thead><tr><th>Variable</th><th>Valor</th><th>Notas</th></tr></thead>
+    <tbody>
+      <tr><td>baseUrl</td><td><code>http://localhost:5139</code></td><td>Cambiar si el servidor corre en otro puerto</td></tr>
+      <tr><td>salaId</td><td><code>totem</code></td><td>Credencial de sala registrada en appsettings</td></tr>
+      <tr><td>apiKey</td><td><code>TotemKey2026</code></td><td>Clave en bruto — el hash BCrypt se guarda en appsettings.Development.json</td></tr>
+      <tr><td>token</td><td><em>capturado automáticamente</em></td><td>Lo asigna el script del test en 0.2, válido 8 horas</td></tr>
+      <tr><td>code1</td><td><code>TEST001A</code></td><td>Código de documento de Jose — usado en los demos de cliente individual</td></tr>
+      <tr><td>code2</td><td><code>TEST002B</code></td><td>Código de documento de Maria — usado en los demos de sincronización múltiple</td></tr>
+      <tr><td>desde</td><td><code>2026-01-01T00:00:00</code></td><td>Marca de tiempo para el piggyback — es anterior a todos los datos de prueba, por lo que el delta siempre devuelve todo</td></tr>
+    </tbody>
+  </table>
+
+  <hr>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- GRUPO 0 -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="section-title">
+    <span class="section-num" style="background:var(--muted)">0</span> Configuración inicial
+  </div>
+
+  <!-- 0.1 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">0.1 [DEV] Generar hash de una API key</span>
+      <span class="req-url">/api/dev/hash?value={{apiKey}}</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Endpoint solo disponible en entorno de desarrollo — no existe en producción. Aplica BCrypt al valor <code>value</code> y devuelve el hash que se pega en <code>appsettings.Development.json</code> bajo <code>Salas:totem</code>. No requiere autenticación.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Petición</div>
+          <pre><span class="cmt">// Sin cuerpo. Solo parámetro de query:</span>
+?value=TotemKey2026</pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 200</div>
+          <pre>{
+  <span class="key">"hash"</span>: <span class="str">"$2a$11$Mp5yYD..."</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 0.2 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method POST">POST</span>
+      <span class="req-title">0.2 Obtener token</span>
+      <span class="req-url">/api/auth/token</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Verifica la clave en bruto contra el hash BCrypt guardado en <code>appsettings.Development.json</code>. Devuelve un <strong>JWT válido por 8 horas</strong>. El script de test lo captura automáticamente en <code>{{token}}</code> — todas las peticiones posteriores lo envían como <code>Authorization: Bearer …</code></p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Cuerpo de la petición</div>
+          <pre>{
+  <span class="key">"salaId"</span>: <span class="str">"totem"</span>,
+  <span class="key">"apiKey"</span>: <span class="str">"TotemKey2026"</span>
+}</pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 200</div>
+          <pre>{
+  <span class="key">"token"</span>: <span class="str">"eyJhbGci..."</span>
+}
+<span class="cmt">// El JWT contiene el claim sala = "totem"
+// Se usa como createdBy / modifiedBy
+// en las escrituras</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- GRUPO 1 -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="section-title">
+    <span class="section-num">1</span> Ciclo de vida del cliente
+  </div>
+
+  <div class="note">
+    El <strong>Cliente</strong> es una persona registrada en la base de datos central. Las salas mantienen una caché local de clientes. Este grupo muestra el ciclo CRUD completo más la sincronización.
+  </div>
+
+  <!-- 1.1 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method POST">POST</span>
+      <span class="req-title">1.1 Crear cliente — Jose</span>
+      <span class="req-url">/api/clients</span>
+      <span class="status s201">201</span>
+    </div>
+    <div class="req-body">
+      <p class="desc"><code>createdBy</code> se asigna automáticamente desde el claim <code>sala</code> del JWT (<code>"totem"</code>). La respuesta incluye una cabecera <code>Location</code> apuntando a <code>GET /api/clients/TEST001A</code>.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Cuerpo de la petición</div>
+          <pre>{
+  <span class="key">"code"</span>: <span class="str">"TEST001A"</span>,
+  <span class="key">"documentType"</span>: <span class="str">"DNI/NIF"</span>,
+  <span class="key">"name"</span>: <span class="str">"JOSE"</span>,
+  <span class="key">"lastName"</span>: <span class="str">"FERNANDEZ"</span>,
+  <span class="key">"dateOfBirth"</span>: <span class="str">"1986-03-16"</span>,
+  <span class="key">"email"</span>: <span class="str">"jose@example.com"</span>,
+  <span class="key">"comments"</span>: <span class="str">""</span>,
+  <span class="key">"phone"</span>: <span class="str">""</span>,
+  <span class="key">"code2"</span>: <span class="str">""</span>,
+  <span class="key">"document2Type"</span>: <span class="str">""</span>
+}</pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 201</div>
+          <pre>{
+  <span class="key">"id"</span>: <span class="num">1</span>,
+  <span class="key">"code"</span>: <span class="str">"TEST001A"</span>,
+  <span class="key">"name"</span>: <span class="str">"JOSE"</span>,
+  <span class="key">"lastName"</span>: <span class="str">"FERNANDEZ"</span>,
+  <span class="key">"createdBy"</span>: <span class="str">"totem"</span>,
+  <span class="key">"deleted"</span>: <span class="str">"9999-12-31T23:59:59"</span>,
+  ...
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1.2 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method POST">POST</span>
+      <span class="req-title">1.2 Crear cliente — Maria</span>
+      <span class="req-url">/api/clients</span>
+      <span class="status s201">201</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Segundo cliente usado para demostrar el delta de sincronización devolviendo múltiples registros.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Cuerpo de la petición</div>
+          <pre>{
+  <span class="key">"code"</span>: <span class="str">"TEST002B"</span>,
+  <span class="key">"documentType"</span>: <span class="str">"DNI/NIF"</span>,
+  <span class="key">"name"</span>: <span class="str">"MARIA"</span>,
+  <span class="key">"lastName"</span>: <span class="str">"LOPEZ"</span>,
+  <span class="key">"dateOfBirth"</span>: <span class="str">"1992-07-22"</span>,
+  <span class="key">"email"</span>: <span class="str">"maria@example.com"</span>,
+  <span class="key">"phone"</span>: <span class="str">"+34600000000"</span>,
+  <span class="key">"comments"</span>: <span class="str">""</span>,
+  <span class="key">"code2"</span>: <span class="str">""</span>,
+  <span class="key">"document2Type"</span>: <span class="str">""</span>
+}</pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 201</div>
+          <pre>{
+  <span class="key">"code"</span>: <span class="str">"TEST002B"</span>,
+  <span class="key">"name"</span>: <span class="str">"MARIA"</span>,
+  <span class="key">"lastName"</span>: <span class="str">"LOPEZ"</span>,
+  <span class="key">"createdBy"</span>: <span class="str">"totem"</span>,
+  <span class="key">"deleted"</span>: <span class="str">"9999-12-31T23:59:59"</span>,
+  ...
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1.3 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">1.3 Buscar a Jose por código</span>
+      <span class="req-url">/api/clients/{{code1}}</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Búsqueda simple por código de documento. Devuelve un único <code>ClientDto</code>. <strong>Sin delta de sincronización</strong> — esto es lo que llama una sala cuando un visitante escanea su documento y el código no está en la caché local de la sala.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Petición</div>
+          <pre><span class="cmt">// Sin cuerpo. Solo cabecera de auth.</span>
+GET /api/clients/TEST001A</pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 200</div>
+          <pre>{
+  <span class="key">"code"</span>: <span class="str">"TEST001A"</span>,
+  <span class="key">"name"</span>: <span class="str">"JOSE"</span>,
+  <span class="key">"lastName"</span>: <span class="str">"FERNANDEZ"</span>,
+  <span class="key">"deleted"</span>: <span class="str">"9999-12-31T23:59:59"</span>,
+  ...
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1.4 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">1.4 Buscar a Jose + sincronización piggyback</span>
+      <span class="req-url">/api/clients/{{code1}}?desde={{desde}}</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">La misma búsqueda pero con <code>?desde=</code>. <strong>Un solo viaje de red obtiene tanto el cliente como el delta de sincronización completo</strong> — todos los registros modificados desde el último contacto de la sala. La sala guarda esa marca de tiempo y la envía en la próxima petición. Sin llamadas extra de sincronización.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Petición</div>
+          <pre>GET /api/clients/TEST001A
+  ?desde=2026-01-01T00:00:00</pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 200</div>
+          <pre>{
+  <span class="key">"client"</span>: {
+    <span class="key">"code"</span>: <span class="str">"TEST001A"</span>,
+    ...
+  },
+  <span class="key">"changes"</span>: [
+    { <span class="key">"code"</span>: <span class="str">"TEST001A"</span>, ... },
+    { <span class="key">"code"</span>: <span class="str">"TEST002B"</span>, ... }
+  ]
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1.5 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method PUT">PUT</span>
+      <span class="req-title">1.5 Actualizar a Jose</span>
+      <span class="req-url">/api/clients/{{code1}}</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc"><strong>Actualización parcial</strong> — solo se modifican los campos presentes en el cuerpo. Los campos omitidos (como <code>lastName</code>, <code>dateOfBirth</code>) se conservan exactamente. Actualiza la marca de tiempo <code>modified</code>, por lo que este cambio aparecerá en el próximo delta de sincronización que solicite cualquier sala.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Cuerpo de la petición</div>
+          <pre>{
+  <span class="key">"name"</span>: <span class="str">"JOSE ANTONIO"</span>,
+  <span class="key">"email"</span>: <span class="str">"joseantonio@example.com"</span>,
+  <span class="key">"phone"</span>: <span class="str">"+34611222333"</span>
+}</pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 200</div>
+          <pre>{
+  <span class="key">"code"</span>: <span class="str">"TEST001A"</span>,
+  <span class="key">"name"</span>: <span class="str">"JOSE ANTONIO"</span>,
+  <span class="key">"lastName"</span>: <span class="str">"FERNANDEZ"</span>,
+  <span class="cmt">// lastName sin cambios ↑</span>
+  <span class="key">"email"</span>: <span class="str">"joseantonio@example.com"</span>,
+  <span class="key">"phone"</span>: <span class="str">"+34611222333"</span>,
+  ...
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1.6 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">1.6 Sincronización completa</span>
+      <span class="req-url">/api/clients/sync?desde={{desde}}</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Devuelve <strong>todos los clientes modificados desde <code>desde</code></strong>, incluidos los eliminados. Lo usa una sala al arrancar por primera vez o después de un período largo sin conexión para reconstruir su caché local. Debe devolver a Jose (actualizado) y a Maria.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Petición</div>
+          <pre>GET /api/clients/sync
+  ?desde=2026-01-01T00:00:00</pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 200</div>
+          <pre>[
+  {
+    <span class="key">"code"</span>: <span class="str">"TEST001A"</span>,
+    <span class="key">"name"</span>: <span class="str">"JOSE ANTONIO"</span>,
+    ...
+  },
+  {
+    <span class="key">"code"</span>: <span class="str">"TEST002B"</span>,
+    <span class="key">"name"</span>: <span class="str">"MARIA"</span>,
+    ...
+  }
+]</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- GRUPO 2 -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="section-title">
+    <span class="section-num">2</span> Búsqueda por huella digital
+  </div>
+
+  <div class="note">
+    La tabla <code>fingers_sp</code> la rellena el terminal biométrico (nueva máquina, plantillas ISO19794-2). El terminal hace la comparación biométrica y resuelve el código de documento — esta API solo confirma que la huella está registrada y devuelve el registro del cliente. Maria (<code>TEST002B</code>) tiene una huella registrada para estos tests.
+  </div>
+
+  <!-- 2.1 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">2.1 Búsqueda por huella — huella registrada</span>
+      <span class="req-url">/api/clients/huella/{{code2}}</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Maria tiene una huella registrada en <code>fingers_sp</code>. El servidor confirma el registro y luego hace la búsqueda normal del cliente, devolviendo el <code>ClientDto</code> completo.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Petición</div>
+          <pre>GET /api/clients/huella/TEST002B</pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 200</div>
+          <pre>{
+  <span class="key">"code"</span>: <span class="str">"TEST002B"</span>,
+  <span class="key">"name"</span>: <span class="str">"MARIA"</span>,
+  <span class="key">"lastName"</span>: <span class="str">"LOPEZ"</span>,
+  <span class="key">"dateOfBirth"</span>: <span class="str">"1992-07-22"</span>,
+  <span class="key">"deleted"</span>: <span class="str">"9999-12-31T23:59:59"</span>,
+  ...
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2.2 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">2.2 Búsqueda por huella + piggyback</span>
+      <span class="req-url">/api/clients/huella/{{code2}}?desde={{desde}}</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Misma búsqueda con <code>?desde=</code>. Devuelve <code>{ client, changes }</code> — el registro del cliente y el delta de sincronización completo en una sola llamada.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Petición</div>
+          <pre>GET /api/clients/huella/TEST002B
+  ?desde=2026-01-01T00:00:00</pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 200</div>
+          <pre>{
+  <span class="key">"client"</span>: {
+    <span class="key">"code"</span>: <span class="str">"TEST002B"</span>,
+    <span class="key">"name"</span>: <span class="str">"MARIA"</span>,
+    ...
+  },
+  <span class="key">"changes"</span>: [ ... ]
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2.3 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">2.3 Búsqueda por huella — sin huella registrada</span>
+      <span class="req-url">/api/clients/huella/{{code1}}</span>
+      <span class="status s404">404</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Jose no tiene huella en <code>fingers_sp</code>. La comprobación falla inmediatamente — no continúa con la búsqueda del cliente.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Petición</div>
+          <pre>GET /api/clients/huella/TEST001A</pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 404</div>
+          <pre>{
+  <span class="key">"error"</span>: <span class="str">"NOT_FOUND"</span>,
+  <span class="key">"message"</span>: <span class="str">"No active client with
+  fingerprint enrolled
+  for this code."</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2.4 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">2.4 Búsqueda por huella + piggyback — sin huella</span>
+      <span class="req-url">/api/clients/huella/{{code1}}?desde={{desde}}</span>
+      <span class="status s404">404</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">La comprobación de huella ocurre antes de la lógica piggyback, así que <code>?desde=</code> no cambia el resultado — sigue siendo 404.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Petición</div>
+          <pre>GET /api/clients/huella/TEST001A
+  ?desde=2026-01-01T00:00:00</pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 404</div>
+          <pre>{
+  <span class="key">"error"</span>: <span class="str">"NOT_FOUND"</span>,
+  ...
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- GRUPO 3 -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="section-title">
+    <span class="section-num">3</span> Registro de acceso (Entradas)
+  </div>
+
+  <div class="note">
+    <strong>La sala decide el acceso, no esta API.</strong> <code>POST /api/entradas</code> es una llamada de registro — la sala ya actuó sobre el escaneo. El servidor confirma si el cliente está activo en la BD (<code>acceso</code>), escribe el evento en <code>control_statics</code> y devuelve el delta piggyback. El campo <code>lastSync</code> del cuerpo controla el delta.
+  </div>
+
+  <!-- 3.1 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method POST">POST</span>
+      <span class="req-title">3.1 Registrar acceso — Maria (acceso: true)</span>
+      <span class="req-url">/api/entradas</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Maria existe y no está eliminada → <code>acceso: true</code>, evento escrito en <code>control_statics</code>. <code>changes</code> devuelve todo lo modificado desde <code>lastSync</code>.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Cuerpo de la petición</div>
+          <pre>{
+  <span class="key">"code"</span>: <span class="str">"TEST002B"</span>,
+  <span class="key">"tipoDocumento"</span>: <span class="str">"DNI/NIF"</span>,
+  <span class="key">"evento"</span>: <span class="str">"ENTRADA"</span>,
+  <span class="key">"tipo"</span>: <span class="str">"huella"</span>,
+  <span class="key">"modo"</span>: <span class="str">"normal"</span>,
+  <span class="key">"mrzString"</span>: <span class="str">""</span>,
+  <span class="key">"mrzTipo"</span>: <span class="str">""</span>,
+  <span class="key">"lastSync"</span>: <span class="str">"2026-01-01T00:00:00"</span>
+}</pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 200</div>
+          <pre>{
+  <span class="key">"acceso"</span>: <span class="bool">true</span>,
+  <span class="key">"client"</span>: {
+    <span class="key">"code"</span>: <span class="str">"TEST002B"</span>,
+    <span class="key">"name"</span>: <span class="str">"MARIA"</span>,
+    ...
+  },
+  <span class="key">"changes"</span>: [ ... ]
+  <span class="cmt">// todos los registros desde lastSync</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3.2 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method POST">POST</span>
+      <span class="req-title">3.2 Registrar acceso — código desconocido (acceso: false)</span>
+      <span class="req-url">/api/entradas</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Código no encontrado en la BD → <code>acceso: false</code>, <code>client: null</code>, nada escrito en <code>control_statics</code>. <code>changes</code> se devuelve igualmente.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Cuerpo de la petición</div>
+          <pre>{
+  <span class="key">"code"</span>: <span class="str">"UNKNOWN99X"</span>,
+  <span class="key">"tipoDocumento"</span>: <span class="str">"DNI/NIF"</span>,
+  <span class="key">"evento"</span>: <span class="str">"ENTRADA"</span>,
+  <span class="key">"tipo"</span>: <span class="str">"documento"</span>,
+  <span class="key">"modo"</span>: <span class="str">"normal"</span>,
+  <span class="key">"mrzString"</span>: <span class="str">""</span>,
+  <span class="key">"mrzTipo"</span>: <span class="str">""</span>,
+  <span class="key">"lastSync"</span>: <span class="str">"2026-01-01T00:00:00"</span>
+}</pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 200</div>
+          <pre>{
+  <span class="key">"acceso"</span>: <span class="bool">false</span>,
+  <span class="key">"client"</span>: <span class="bool">null</span>,
+  <span class="key">"changes"</span>: [ ... ]
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- GRUPO 4 -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="section-title">
+    <span class="section-num">4</span> Eliminación y estado post-eliminación
+  </div>
+
+  <div class="note">
+    <strong>Eliminación lógica:</strong> la fila nunca se borra de la BD. Se establece <code>deleted = DateTime.Now</code> y también se actualiza <code>modified</code>. Como <code>modified</code> acaba de cambiar, el registro eliminado aparece automáticamente en el próximo delta de sincronización — las salas se enteran de las eliminaciones sin coste adicional.
+  </div>
+
+  <!-- 4.1 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method DELETE">DELETE</span>
+      <span class="req-title">4.1 Eliminar a Jose + delta piggyback</span>
+      <span class="req-url">/api/clients/{{code1}}?desde={{desde}}</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Elimina lógicamente a Jose y devuelve inmediatamente el delta de sincronización. El propio registro eliminado de Jose aparece en <code>changes</code> porque su <code>modified</code> acaba de actualizarse. La caché de la sala se entera de la eliminación en la misma respuesta — sin viaje de red adicional.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Petición</div>
+          <pre>DELETE /api/clients/TEST001A
+  ?desde=2026-01-01T00:00:00
+<span class="cmt">// Sin cuerpo</span></pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 200</div>
+          <pre>{
+  <span class="key">"changes"</span>: [
+    {
+      <span class="key">"code"</span>: <span class="str">"TEST001A"</span>,
+      <span class="key">"deleted"</span>: <span class="str">"2026-06-05T..."</span>,
+      <span class="cmt">// deleted ≠ 9999 → la sala
+      // lo expulsa de su caché</span>
+    },
+    {
+      <span class="key">"code"</span>: <span class="str">"TEST002B"</span>,
+      ...
+    }
+  ]
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4.2 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">4.2 Buscar a Jose tras eliminación — 404</span>
+      <span class="req-url">/api/clients/{{code1}}</span>
+      <span class="status s404">404</span>
+    </div>
+    <div class="req-body">
+      <p class="desc"><code>GetByCodeAsync</code> filtra <code>WHERE deleted = centinela-9999</code>. La fila de Jose existe en la BD pero es invisible para esta consulta.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Petición</div>
+          <pre>GET /api/clients/TEST001A</pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 404</div>
+          <pre>{
+  <span class="key">"error"</span>: <span class="str">"NOT_FOUND"</span>,
+  <span class="key">"message"</span>: <span class="str">"Client not found
+  or deleted."</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4.3 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method POST">POST</span>
+      <span class="req-title">4.3 Registrar acceso — Jose eliminado (acceso: false)</span>
+      <span class="req-url">/api/entradas</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Se envía el código de Jose pero está eliminado. La consulta filtra por el centinela, por lo que no se encuentra → <code>acceso: false</code>, nada escrito. Una sala que todavía tenga a Jose en su caché local usaría esta respuesta para expulsarlo.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Cuerpo de la petición</div>
+          <pre>{
+  <span class="key">"code"</span>: <span class="str">"TEST001A"</span>,
+  <span class="key">"tipoDocumento"</span>: <span class="str">"DNI/NIF"</span>,
+  <span class="key">"evento"</span>: <span class="str">"ENTRADA"</span>,
+  <span class="key">"tipo"</span>: <span class="str">"documento"</span>,
+  <span class="key">"modo"</span>: <span class="str">"normal"</span>,
+  <span class="key">"mrzString"</span>: <span class="str">""</span>,
+  <span class="key">"mrzTipo"</span>: <span class="str">""</span>,
+  <span class="key">"lastSync"</span>: <span class="str">"2026-01-01T00:00:00"</span>
+}</pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 200</div>
+          <pre>{
+  <span class="key">"acceso"</span>: <span class="bool">false</span>,
+  <span class="key">"client"</span>: <span class="bool">null</span>,
+  <span class="key">"changes"</span>: [ ... ]
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- GRUPO 5 -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="section-title">
+    <span class="section-num">5</span> Casos de error
+  </div>
+
+  <!-- 5.1 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method POST">POST</span>
+      <span class="req-title">5.1 API key incorrecta → 401</span>
+      <span class="req-url">/api/auth/token</span>
+      <span class="status s401">401</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">La clave en bruto incorrecta falla en <code>BCrypt.Verify</code>. El hash nunca se expone en el error.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Cuerpo de la petición</div>
+          <pre>{
+  <span class="key">"salaId"</span>: <span class="str">"totem"</span>,
+  <span class="key">"apiKey"</span>: <span class="str">"claveerronea"</span>
+}</pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 401</div>
+          <pre>{
+  <span class="key">"error"</span>: <span class="str">"INVALID_CREDENTIALS"</span>,
+  <span class="key">"message"</span>: <span class="str">"Invalid sala ID
+  or API key."</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5.2 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">5.2 Sin token en endpoint protegido → 401</span>
+      <span class="req-url">/api/clients/{{code2}}</span>
+      <span class="status s401">401</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Sin cabecera <code>Authorization</code>. El middleware JWT rechaza la petición antes de que llegue al controlador.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Petición</div>
+          <pre>GET /api/clients/TEST002B
+<span class="cmt">// Sin cabecera Authorization</span></pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 401</div>
+          <pre><span class="cmt">// Cuerpo vacío — rechazado por
+// el middleware antes del controlador</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5.3 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method POST">POST</span>
+      <span class="req-title">5.3 Crear cliente duplicado → 409</span>
+      <span class="req-url">/api/clients</span>
+      <span class="status s409">409</span>
+    </div>
+    <div class="req-body">
+      <p class="desc"><code>CreateAsync</code> comprueba <code>AnyAsync</code> en todas las filas sin importar el estado de eliminación. No se puede reutilizar un código aunque el registro original esté eliminado lógicamente.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Cuerpo de la petición</div>
+          <pre>{
+  <span class="key">"code"</span>: <span class="str">"TEST002B"</span>,
+  <span class="cmt">// Maria ya existe ↑</span>
+  ...
+}</pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 409</div>
+          <pre>{
+  <span class="key">"error"</span>: <span class="str">"DUPLICATE_CODE"</span>,
+  <span class="key">"message"</span>: <span class="str">"A client with this
+  code already exists."</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5.4 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method DELETE">DELETE</span>
+      <span class="req-title">5.4 Eliminar cliente ya eliminado → 409</span>
+      <span class="req-url">/api/clients/{{code1}}</span>
+      <span class="status s409">409</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Jose fue eliminado lógicamente en 4.1. <code>SoftDeleteAsync</code> comprueba <code>deleted != centinela</code> y rechaza la petición.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Petición</div>
+          <pre>DELETE /api/clients/TEST001A</pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 409</div>
+          <pre>{
+  <span class="key">"error"</span>: <span class="str">"ALREADY_DELETED"</span>,
+  <span class="key">"message"</span>: <span class="str">"Client is already
+  deleted."</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5.5 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">5.5 Buscar cliente inexistente → 404</span>
+      <span class="req-url">/api/clients/DOESNOTEXIST</span>
+      <span class="status s404">404</span>
+    </div>
+    <div class="req-body">
+      <div class="rr">
+        <div>
+          <div class="rr-label">Petición</div>
+          <pre>GET /api/clients/DOESNOTEXIST</pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 404</div>
+          <pre>{
+  <span class="key">"error"</span>: <span class="str">"NOT_FOUND"</span>,
+  <span class="key">"message"</span>: <span class="str">"Client not found
+  or deleted."</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5.6 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method PUT">PUT</span>
+      <span class="req-title">5.6 Actualizar cliente inexistente → 404</span>
+      <span class="req-url">/api/clients/DOESNOTEXIST</span>
+      <span class="status s404">404</span>
+    </div>
+    <div class="req-body">
+      <div class="rr">
+        <div>
+          <div class="rr-label">Cuerpo de la petición</div>
+          <pre>{ <span class="key">"name"</span>: <span class="str">"FANTASMA"</span> }</pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 404</div>
+          <pre>{
+  <span class="key">"error"</span>: <span class="str">"NOT_FOUND"</span>,
+  ...
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5.7 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">5.7 Sincronización sin ?desde → 400</span>
+      <span class="req-url">/api/clients/sync</span>
+      <span class="status s400">400</span>
+    </div>
+    <div class="req-body">
+      <p class="desc"><code>?desde</code> es obligatorio para la sincronización. Si se omite, se resuelve a <code>DateTime.MinValue</code> que el controlador detecta y rechaza.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Petición</div>
+          <pre>GET /api/clients/sync
+<span class="cmt">// Sin parámetro ?desde</span></pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 400</div>
+          <pre>{
+  <span class="key">"error"</span>: <span class="str">"INVALID_DATE"</span>,
+  <span class="key">"message"</span>: <span class="str">"Query param 'desde'
+  is required."</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- GRUPO 6 -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="section-title">
+    <span class="section-num">6</span> Auth de propietario (dashboard)
+  </div>
+
+  <div class="note">
+    Propietario = fila en <code>users</code> con <code>rol = 1</code> (configurable mediante <code>Owner:Rol</code>). La autenticación reutiliza la columna <code>users.password</code> existente con BCrypt — sin cambios de esquema. El JWT de propietario lleva <code>role=owner</code> y es necesario para todos los endpoints de estadísticas. Es <strong>independiente</strong> del JWT de sala.
+  </div>
+
+  <!-- 6.1 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method POST">POST</span>
+      <span class="req-title">6.1 Inicio de sesión del propietario → 200</span>
+      <span class="req-url">/api/auth/owner/login</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Verifica <code>login</code> + <code>password</code> contra el hash BCrypt guardado en <code>users.password</code>. Devuelve un <strong>JWT con <code>role=owner</code></strong>. Usa este token como Bearer en todas las peticiones de estadísticas.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Cuerpo de la petición</div>
+          <pre>{
+  <span class="key">"login"</span>: <span class="str">"admin"</span>,
+  <span class="key">"password"</span>: <span class="str">"..."</span>
+}</pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 200</div>
+          <pre>{
+  <span class="key">"token"</span>: <span class="str">"eyJhbGci..."</span>
+}
+<span class="cmt">// El JWT contiene el claim role=owner
+// Necesario para todos los /api/stats/*</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6.2 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method POST">POST</span>
+      <span class="req-title">6.2 Inicio de sesión — contraseña incorrecta → 401</span>
+      <span class="req-url">/api/auth/owner/login</span>
+      <span class="status s401">401</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">La contraseña incorrecta falla en la verificación BCrypt → <code>401 INVALID_CREDENTIALS</code>.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Cuerpo de la petición</div>
+          <pre>{
+  <span class="key">"login"</span>: <span class="str">"admin"</span>,
+  <span class="key">"password"</span>: <span class="str">"claveerronea"</span>
+}</pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 401</div>
+          <pre>{
+  <span class="key">"error"</span>: <span class="str">"INVALID_CREDENTIALS"</span>,
+  <span class="key">"message"</span>: <span class="str">"..."</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6.3 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method POST">POST</span>
+      <span class="req-title">6.3 Establecer contraseña de propietario (bootstrap) → 204</span>
+      <span class="req-url">/api/auth/owner/set-password</span>
+      <span class="status s204">204</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Establece la contraseña BCrypt para la cuenta de propietario. Solo funciona cuando <code>users.password</code> aún no tiene hash (bootstrap del primer inicio de sesión). Devuelve <code>204 No Content</code> si tiene éxito; <code>409 PASSWORD_ALREADY_SET</code> si ya existe un hash.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Cuerpo de la petición</div>
+          <pre>{
+  <span class="key">"login"</span>: <span class="str">"admin"</span>,
+  <span class="key">"newPassword"</span>: <span class="str">"..."</span>
+}</pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 204</div>
+          <pre><span class="cmt">// Sin cuerpo</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6.4 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method POST">POST</span>
+      <span class="req-title">6.4 Inicio de sesión — contraseña no establecida → 409</span>
+      <span class="req-url">/api/auth/owner/login</span>
+      <span class="status s409">409</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Si la columna de contraseña del propietario no tiene hash, el inicio de sesión devuelve <code>409 PASSWORD_NOT_SET</code>. Llama primero a <code>POST /api/auth/owner/set-password</code> para inicializar la cuenta.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Cuerpo de la petición</div>
+          <pre>{
+  <span class="key">"login"</span>: <span class="str">"admin"</span>,
+  <span class="key">"password"</span>: <span class="str">"cualquiercosa"</span>
+}</pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 409</div>
+          <pre>{
+  <span class="key">"error"</span>: <span class="str">"PASSWORD_NOT_SET"</span>,
+  <span class="key">"message"</span>: <span class="str">"..."</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- GRUPO 7 -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="section-title">
+    <span class="section-num">7</span> Estadísticas (requieren token de propietario)
+  </div>
+
+  <div class="note">
+    Los tres endpoints requieren <code>Authorization: Bearer &lt;token-propietario&gt;</code> — el token devuelto por <code>/api/auth/owner/login</code>. Un token de sala será rechazado.
+  </div>
+
+  <!-- 7.1 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">7.1 Log de entradas — paginado</span>
+      <span class="req-url">/api/stats/entries?from=&amp;to=&amp;sala=&amp;page=1&amp;pageSize=50</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Devuelve una lista paginada de registros de entrada dentro del rango de fechas dado. <code>from</code> y <code>to</code> (ISO 8601) son obligatorios. <code>sala</code> es opcional para filtrar por sala. <code>pageSize</code> tiene un máximo de 200.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Petición</div>
+          <pre>GET /api/stats/entries
+  ?from=2026-01-01T00:00:00Z
+  &amp;to=2026-12-31T23:59:59Z
+  &amp;sala=Sala1
+  &amp;page=1
+  &amp;pageSize=50</pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 200</div>
+          <pre>{
+  <span class="key">"total"</span>: <span class="num">120</span>,
+  <span class="key">"page"</span>: <span class="num">1</span>,
+  <span class="key">"pageSize"</span>: <span class="num">50</span>,
+  <span class="key">"items"</span>: [
+    {
+      <span class="key">"id"</span>: <span class="num">1</span>,
+      <span class="key">"fecha"</span>: <span class="str">"2026-06-01T..."</span>,
+      <span class="key">"code"</span>: <span class="str">"TEST002B"</span>,
+      <span class="key">"name"</span>: <span class="str">"MARIA"</span>,
+      <span class="key">"surname"</span>: <span class="str">"LOPEZ"</span>,
+      <span class="key">"sala"</span>: <span class="str">"Sala1"</span>,
+      <span class="key">"tipoDocumento"</span>: <span class="str">"DNI/NIF"</span>,
+      <span class="key">"tipo"</span>: <span class="str">"huella"</span>
+    },
+    ...
+  ]
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7.2 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">7.2 Log de entradas — rango no especificado → 400</span>
+      <span class="req-url">/api/stats/entries</span>
+      <span class="status s400">400</span>
+    </div>
+    <div class="req-body">
+      <p class="desc"><code>from</code> y <code>to</code> son ambos obligatorios. Omitir cualquiera devuelve <code>400 MISSING_RANGE</code>. Si <code>to</code> es anterior a <code>from</code>, devuelve <code>400 INVALID_RANGE</code>.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Petición</div>
+          <pre>GET /api/stats/entries
+<span class="cmt">// Sin parámetros ?from ni ?to</span></pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 400</div>
+          <pre>{
+  <span class="key">"error"</span>: <span class="str">"MISSING_RANGE"</span>,
+  <span class="key">"message"</span>: <span class="str">"..."</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7.3 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">7.3 Resumen de visitantes</span>
+      <span class="req-url">/api/stats/visitors?from=&amp;to=&amp;sala=</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Devuelve un registro por visitante único con conteo de entradas, primera visita y última visita dentro del rango de fechas. <code>sala</code> es opcional.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Petición</div>
+          <pre>GET /api/stats/visitors
+  ?from=2026-01-01T00:00:00Z
+  &amp;to=2026-12-31T23:59:59Z</pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 200</div>
+          <pre>[
+  {
+    <span class="key">"code"</span>: <span class="str">"TEST002B"</span>,
+    <span class="key">"name"</span>: <span class="str">"MARIA"</span>,
+    <span class="key">"surname"</span>: <span class="str">"LOPEZ"</span>,
+    <span class="key">"entryCount"</span>: <span class="num">7</span>,
+    <span class="key">"firstSeen"</span>: <span class="str">"2026-01-10T..."</span>,
+    <span class="key">"lastSeen"</span>: <span class="str">"2026-06-15T..."</span>
+  },
+  ...
+]</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7.4 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">7.4 Listar salas</span>
+      <span class="req-url">/api/stats/salas</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Devuelve la lista de todos los nombres de sala registrados. No requiere parámetros.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Petición</div>
+          <pre>GET /api/stats/salas</pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 200</div>
+          <pre>[
+  <span class="str">"Sala1"</span>,
+  <span class="str">"Sala2"</span>
+]</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -86,6 +86,40 @@ POST /api/entradas
 
 Logs the entry attempt and returns all `Cambio` records newer than `ultimaSincronizacionLocal` in a single transaction.
 
+### Owner Auth (dashboard)
+
+```
+POST /api/auth/owner/login
+{ "login": "admin", "password": "..." }
+→ 200 { "token": "eyJ..." }
+→ 401 { "error": "INVALID_CREDENTIALS", ... }
+→ 409 { "error": "PASSWORD_NOT_SET", ... }   # first login: call set-password
+
+POST /api/auth/owner/set-password           # bootstrap only (when no hash set)
+{ "login": "admin", "newPassword": "..." }
+→ 204
+→ 409 { "error": "PASSWORD_ALREADY_SET", ... }
+```
+
+Owner tokens carry `role=owner` and authorize the Stats endpoints. Owner = a
+`users` row with `rol = 1` (configurable via `Owner:Rol`).
+
+### Stats (owner token required)
+
+```
+GET /api/stats/entries?from=<ISO>&to=<ISO>&sala=<id>&page=1&pageSize=50
+→ { "total": N, "page": 1, "pageSize": 50, "items": [ { "id","fecha","code","name","surname","sala","tipoDocumento","tipo" } ] }
+
+GET /api/stats/visitors?from=<ISO>&to=<ISO>&sala=<id>
+→ [ { "code","name","surname","entryCount","firstSeen","lastSeen" } ]
+
+GET /api/stats/salas
+→ [ "Sala1", "Sala2" ]
+```
+
+Requires an owner JWT (`role=owner`) obtained from `POST /api/auth/owner/login`.
+`/api/stats/entries`: 400 `MISSING_RANGE` if `from`/`to` absent; 400 `INVALID_RANGE` if `to` < `from`; `pageSize` capped at 200.
+
 ### Error Shape
 
 All errors return:

@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Identitu Central — App Overview</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3350;
+      --accent: #6c8fff;
+      --accent2: #a78bfa;
+      --green: #4ade80;
+      --red: #f87171;
+      --yellow: #fbbf24;
+      --text: #e2e8f0;
+      --muted: #8892aa;
+      --code-bg: #131622;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    /* ── Header ── */
+    header {
+      text-align: center;
+      padding: 3rem 0 2.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 3rem;
+    }
+    header h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: #fff;
+    }
+    header h1 span { color: var(--accent); }
+    header p {
+      color: var(--muted);
+      margin-top: 0.6rem;
+      font-size: 1.05rem;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.2rem 0.75rem;
+      font-size: 0.8rem;
+      color: var(--accent);
+      margin: 0.25rem;
+    }
+    .badges { margin-top: 1rem; }
+
+    /* ── Section ── */
+    section {
+      margin-bottom: 3rem;
+    }
+    h2 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    h2 .num {
+      background: var(--accent);
+      color: #000;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 999px;
+      width: 1.6rem;
+      height: 1.6rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    p { color: var(--text); margin-bottom: 0.8rem; }
+
+    /* ── Cards ── */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.2rem 1rem;
+    }
+    .card .icon { font-size: 1.6rem; margin-bottom: 0.5rem; }
+    .card .label {
+      font-weight: 600;
+      color: #fff;
+      font-size: 0.95rem;
+      margin-bottom: 0.3rem;
+    }
+    .card .desc { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+
+    /* ── Table ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th {
+      text-align: left;
+      padding: 0.6rem 1rem;
+      background: var(--surface2);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    td {
+      padding: 0.7rem 1rem;
+      border-top: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:hover td { background: var(--surface); }
+    .tag {
+      display: inline-block;
+      border-radius: 4px;
+      padding: 0.1rem 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: monospace;
+    }
+    .tag-get    { background: #1a3a2a; color: var(--green); }
+    .tag-post   { background: #2a1f0a; color: var(--yellow); }
+    .tag-put    { background: #1a1f3a; color: var(--accent); }
+    .tag-delete { background: #3a1a1a; color: var(--red); }
+
+    /* ── File tree ── */
+    .file-tree {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.4rem 1.6rem;
+      font-family: "SF Mono", "Fira Code", monospace;
+      font-size: 0.83rem;
+      line-height: 2;
+      overflow-x: auto;
+    }
+    .file-tree .dir  { color: var(--accent); font-weight: 600; }
+    .file-tree .file { color: var(--text); }
+    .file-tree .note { color: var(--muted); font-style: italic; }
+
+    /* ── Code blocks ── */
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.2rem 1.4rem;
+      font-family: "SF Mono", "Fira Code", monospace;
+      font-size: 0.82rem;
+      line-height: 1.8;
+      overflow-x: auto;
+    }
+    code { font-family: inherit; }
+    .kw  { color: var(--accent2); }
+    .str { color: var(--green); }
+    .cmt { color: #4a5568; font-style: italic; }
+    .url { color: var(--accent); }
+
+    /* ── Flow diagram ── */
+    .flow {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .flow-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .flow-line {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .flow-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+      margin-top: 5px;
+    }
+    .flow-connector {
+      width: 2px;
+      flex: 1;
+      min-height: 30px;
+      background: var(--border);
+      margin: 2px 0;
+    }
+    .flow-body {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.8rem 1rem;
+      margin-bottom: 0.5rem;
+      flex: 1;
+    }
+    .flow-title { font-weight: 600; color: #fff; font-size: 0.9rem; }
+    .flow-detail { font-size: 0.82rem; color: var(--muted); margin-top: 0.2rem; }
+
+    /* ── Env var table ── */
+    .env-table td:first-child {
+      font-family: monospace;
+      color: var(--accent);
+      font-size: 0.85rem;
+    }
+
+    /* ── Note box ── */
+    .note-box {
+      background: #1a1f3a;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 0.9rem 1.1rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+    .note-box strong { color: var(--text); }
+
+    hr { border: none; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ── Header ── -->
+  <header>
+    <h1><span>Identitu</span> Central Server</h1>
+    <p>REST API — Casino Access Control &amp; Multi-Room Sync</p>
+    <div class="badges">
+      <span class="badge">ASP.NET Core (.NET 10)</span>
+      <span class="badge">Entity Framework Core 9</span>
+      <span class="badge">MySQL</span>
+      <span class="badge">JWT Bearer Auth</span>
+      <span class="badge">BCrypt</span>
+    </div>
+  </header>
+
+  <!-- ── 1. What is it ── -->
+  <section>
+    <h2><span class="num">1</span> What is this app?</h2>
+    <p>
+      Identitu Central is a <strong>central REST API server</strong> for a casino access control system.
+      Think of it as the single master database that all casino rooms talk to.
+    </p>
+    <p>
+      Each casino room ("Sala") has its own local terminal that scans visitor IDs and fingerprints.
+      Those terminals authenticate against this server, log every entry attempt, and stay in sync with
+      the latest visitor data — all in one API call per visitor scan.
+    </p>
+    <div class="note-box">
+      <strong>Note on language:</strong> Despite the file extension looking like C++, this is
+      <strong>C# (C-sharp)</strong> — a completely different, much higher-level language by Microsoft,
+      similar to Java. No manual memory management, no pointers.
+    </div>
+  </section>
+
+  <!-- ── 2. Domain ── -->
+  <section>
+    <h2><span class="num">2</span> Key concepts</h2>
+    <div class="card-grid">
+      <div class="card">
+        <div class="icon">🪪</div>
+        <div class="label">Persona</div>
+        <div class="desc">A registered casino visitor. Has a document number, name, and fingerprint hash.</div>
+      </div>
+      <div class="card">
+        <div class="icon">🎰</div>
+        <div class="label">Sala</div>
+        <div class="desc">A casino room / terminal. Authenticates with an API key to get a JWT token.</div>
+      </div>
+      <div class="card">
+        <div class="icon">🚪</div>
+        <div class="label">Entrada</div>
+        <div class="desc">An entry attempt log. Records who tried to enter which room, and whether access was granted.</div>
+      </div>
+      <div class="card">
+        <div class="icon">📋</div>
+        <div class="label">Cambio</div>
+        <div class="desc">A change log. Every create / update / delete on a persona writes a Cambio record.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 3. API Key system ── -->
+  <section>
+    <h2><span class="num">3</span> How Salas connect — the API key system</h2>
+    <p>
+      <strong>You generate and distribute the keys.</strong> The database never stores raw keys — only BCrypt hashes.
+      Here is the full lifecycle:
+    </p>
+
+    <div class="flow" style="margin-bottom:1.5rem;">
+      <div class="flow-step">
+        <div class="flow-line">
+          <div class="flow-dot" style="background:var(--yellow)"></div>
+          <div class="flow-connector"></div>
+        </div>
+        <div class="flow-body">
+          <div class="flow-title">You — Generate a raw key</div>
+          <div class="flow-detail">
+            Just a strong random string, e.g. <code>Sala2-xK9mP2qR7vLn4wBt</code>. Think of it like a password you're creating for that room's terminal.<br>
+            <strong>Store it in a password manager. Never put it in the code or in an email.</strong>
+          </div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-line">
+          <div class="flow-dot" style="background:var(--yellow)"></div>
+          <div class="flow-connector"></div>
+        </div>
+        <div class="flow-body">
+          <div class="flow-title">You — Hash it and insert it into the database</div>
+          <div class="flow-detail">
+            Hash the raw key with BCrypt (work factor 11), then insert one row into <code>SalaCredentials</code>.<br>
+            In C#: <code>BCrypt.Net.BCrypt.HashPassword("your-raw-key", 11)</code><br>
+            Then insert:
+            <pre style="margin-top:0.5rem; margin-bottom:0;">INSERT INTO SalaCredentials (SalaId, ApiKeyHash, Activo)
+VALUES (<span class="str">'Sala2'</span>, <span class="str">'$2a$11$...the-hash...'</span>, 1);</pre>
+            Or write a new EF migration (the recommended approach) — the Sala1 seed migration is the template.
+          </div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-line">
+          <div class="flow-dot" style="background:var(--yellow)"></div>
+          <div class="flow-connector"></div>
+        </div>
+        <div class="flow-body">
+          <div class="flow-title">You — Hand the raw key to the Sala operator</div>
+          <div class="flow-detail">In person or via a secure channel. This is the only time the raw key ever moves — after this it lives only in the password manager and in the terminal's config.</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-line">
+          <div class="flow-dot"></div>
+          <div class="flow-connector"></div>
+        </div>
+        <div class="flow-body">
+          <div class="flow-title">Sala terminal — calls <code>POST /api/auth/token</code> at startup</div>
+          <div class="flow-detail">
+            Sends: <code>{ "apiKey": "Sala2-xK9m...", "salaId": "Sala2" }</code><br>
+            Server BCrypt-verifies raw key against the stored hash. On match → returns a <strong>JWT token valid for 8 hours</strong>.
+          </div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-line">
+          <div class="flow-dot"></div>
+        </div>
+        <div class="flow-body">
+          <div class="flow-title">Sala terminal — uses the JWT for every other call</div>
+          <div class="flow-detail">
+            Sends <code>Authorization: Bearer &lt;token&gt;</code> on every request. After 8 hours the token expires and the terminal calls <code>/api/auth/token</code> again automatically.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="note-box">
+      <strong>Sala1 is already seeded.</strong> The migration <code>SeedSala1.cs</code> inserted a BCrypt hash for Sala1.
+      The raw key is stored in your password manager under <em>"Identitu Sala1 API Key"</em>. That is the key you give
+      to whoever operates Sala1.
+    </div>
+
+    <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:1.2rem 1.4rem; margin-bottom:1rem;">
+      <div style="font-size:0.8rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--yellow); margin-bottom:0.8rem;">What if you don't know the Sala1 raw key?</div>
+      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:0.8rem;">
+        The comment "stored in the password manager" was written as a reminder of where it <em>should</em> be — it doesn't mean it actually is there.
+        The BCrypt hash in the migration was generated from some raw key that may never have been written down.
+        If you don't have it, reset it:
+      </p>
+
+      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.3rem;"><strong style="color:var(--text);">Step 1</strong> — Pick a new raw key. Any strong random string:</p>
+      <pre style="margin-bottom:0.8rem;">Sala1-IdentituCentral-2026-xK9mPqR7</pre>
+
+      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.3rem;"><strong style="color:var(--text);">Step 2</strong> — Hash it with BCrypt. Add a temporary line to <code>Program.cs</code>, run it once, then delete it:</p>
+      <pre style="margin-bottom:0.8rem;">Console.WriteLine(BCrypt.Net.BCrypt.HashPassword(<span class="str">"Sala1-IdentituCentral-2026-xK9mPqR7"</span>, 11));
+<span class="cmt">// ← copy the output, then delete this line</span></pre>
+
+      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.3rem;"><strong style="color:var(--text);">Step 3</strong> — Update the database. This is SQL, not a shell command — you run it inside a MySQL client, not directly in the terminal. Two options:</p>
+      <p style="font-size:0.8rem; color:var(--muted); margin:0.4rem 0 0.2rem;"><strong style="color:var(--text);">Option A — MySQL CLI</strong> (if you have the <code>mysql</code> command installed):</p>
+      <pre style="margin-bottom:0.6rem;"><span class="cmt"># In your terminal, connect to MySQL first:</span>
+mysql -u root -p identitu
+<span class="cmt"># Enter your MySQL password when prompted, then paste:</span>
+UPDATE SalaCredentials SET ApiKeyHash = <span class="str">'$2a$11$...your-new-hash...'</span> WHERE SalaId = <span class="str">'Sala1'</span>;</pre>
+      <p style="font-size:0.8rem; color:var(--muted); margin:0 0 0.8rem;"><strong style="color:var(--text);">Option B — GUI tool</strong> (TablePlus, DBeaver, MySQL Workbench, etc.): connect to your database, open a query window, and paste the <code>UPDATE</code> statement there.</p>
+
+      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0;"><strong style="color:var(--text);">Step 4</strong> — Save the raw key in a password manager under <em>"Identitu Sala1 API Key"</em>. That is the key you hand to whoever runs Sala1's terminal.</p>
+    </div>
+
+    <p style="font-size:0.88rem; color:var(--muted);">
+      <strong style="color:var(--text);">Why not just store the raw key?</strong>
+      If the database were ever compromised, attackers would get hashes they can't reverse — not working keys.
+      Same reason passwords are hashed, never stored in plaintext.
+    </p>
+  </section>
+
+  <!-- ── 4. How it flows ── -->
+  <section>
+    <h2><span class="num">4</span> How a visitor scan works</h2>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-line">
+          <div class="flow-dot"></div>
+          <div class="flow-connector"></div>
+        </div>
+        <div class="flow-body">
+          <div class="flow-title">Terminal boots up → <code>POST /api/auth/token</code></div>
+          <div class="flow-detail">Sends its API key + SalaId. Gets back a JWT token (valid 8 hours). Stores it locally.</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-line">
+          <div class="flow-dot"></div>
+          <div class="flow-connector"></div>
+        </div>
+        <div class="flow-body">
+          <div class="flow-title">Visitor scans ID → <code>POST /api/entradas</code></div>
+          <div class="flow-detail">
+            Terminal sends: visitor document number + timestamp of its last sync.<br>
+            Server does 3 things in one transaction:
+            <ol style="margin-top:0.4rem; padding-left:1.2rem; color: var(--text); font-size:0.82rem;">
+              <li>Looks up the visitor, grants or denies access</li>
+              <li>Logs the entry attempt</li>
+              <li>Returns all changes (Cambios) the terminal missed since its last sync</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-line">
+          <div class="flow-dot"></div>
+        </div>
+        <div class="flow-body">
+          <div class="flow-title">Terminal receives the response</div>
+          <div class="flow-detail">
+            Gets back: <code>acceso: true/false</code>, the persona record, and any pending Cambios
+            — so it updates its local cache in the same round-trip. This is the <strong>piggyback sync</strong> pattern.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 5. File structure ── -->
+  <section>
+    <h2><span class="num">5</span> Project structure</h2>
+    <div class="file-tree">
+<span class="dir">Identitu.Central/</span>
+├── <span class="file">Program.cs</span>             <span class="note">← startup: DB, JWT, services wired up here</span>
+│
+├── <span class="dir">Controllers/</span>           <span class="note">← thin HTTP layer: parse request → call service → return JSON</span>
+│   ├── <span class="file">AuthController.cs</span>     <span class="note">POST /api/auth/token</span>
+│   ├── <span class="file">PersonasController.cs</span> <span class="note">CRUD for visitor records</span>
+│   └── <span class="file">EntradasController.cs</span> <span class="note">POST /api/entradas (piggyback sync)</span>
+│
+├── <span class="dir">Services/</span>              <span class="note">← all business logic lives here</span>
+│   ├── <span class="file">AuthService.cs</span>        <span class="note">checks API key (BCrypt), issues JWT</span>
+│   ├── <span class="file">PersonaService.cs</span>     <span class="note">create / update / delete / lookup visitors</span>
+│   ├── <span class="file">EntradaService.cs</span>     <span class="note">log entry + return sync data in one transaction</span>
+│   ├── <span class="file">JwtConfig.cs</span>          <span class="note">maps appsettings Jwt section to a plain object</span>
+│   └── <span class="file">ServiceException.cs</span>   <span class="note">typed error: code + message (e.g. NOT_FOUND)</span>
+│
+├── <span class="dir">Models/</span>                <span class="note">← database table definitions</span>
+│   ├── <span class="file">Persona.cs</span>            <span class="note">visitor record</span>
+│   ├── <span class="file">Entrada.cs</span>            <span class="note">entry log row</span>
+│   ├── <span class="file">Cambio.cs</span>             <span class="note">change log row</span>
+│   └── <span class="file">SalaCredential.cs</span>     <span class="note">hashed API key per Sala</span>
+│
+├── <span class="dir">DTOs/</span>                  <span class="note">← JSON shapes going in and out of the API</span>
+├── <span class="dir">Data/</span>
+│   ├── <span class="file">AppDbContext.cs</span>       <span class="note">EF Core — the ORM that talks to MySQL</span>
+│   └── <span class="file">AppDbContextFactory.cs</span><span class="note">used only when running migrations from CLI</span>
+└── <span class="dir">Migrations/</span>            <span class="note">← auto-generated SQL schema history</span>
+
+<span class="dir">Identitu.Central.Tests/</span>
+└── <span class="dir">Services/</span>
+    ├── <span class="file">AuthServiceTests.cs</span>
+    ├── <span class="file">PersonaServiceTests.cs</span>
+    └── <span class="file">EntradaServiceTests.cs</span>   <span class="note">← 25 unit tests, no real DB needed</span>
+    </div>
+  </section>
+
+  <!-- ── 6. Data flow ── -->
+  <section>
+    <h2><span class="num">6</span> How data flows through the API</h2>
+    <p>Every HTTP request passes through the same pipeline before anything happens:</p>
+
+    <div class="flow" style="margin-bottom:2rem;">
+      <div class="flow-step">
+        <div class="flow-line">
+          <div class="flow-dot" style="background:var(--muted)"></div>
+          <div class="flow-connector"></div>
+        </div>
+        <div class="flow-body">
+          <div class="flow-title">1 — JWT middleware (automatic, before your code runs)</div>
+          <div class="flow-detail">
+            ASP.NET checks the <code>Authorization: Bearer &lt;token&gt;</code> header on every request.
+            If the token is missing, expired, or tampered with → <strong>401 Unauthorized</strong> immediately.
+            The controller never even sees the request. Only <code>/api/auth/token</code> is exempt from this check.
+          </div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-line">
+          <div class="flow-dot" style="background:var(--accent)"></div>
+          <div class="flow-connector"></div>
+        </div>
+        <div class="flow-body">
+          <div class="flow-title">2 — Controller (thin layer)</div>
+          <div class="flow-detail">
+            The controller has one job: take the validated HTTP request, extract what it needs, call the service, and turn the result into an HTTP response.<br><br>
+            The only non-obvious thing it does is pull <code>salaId</code> out of the JWT claims:<br>
+            <code style="display:block; margin-top:0.4rem;">private string SalaId =&gt; User.FindFirst("sala")?.Value ?? "";</code>
+            <span style="font-size:0.8rem;">This is how the server always knows <em>which sala</em> made the request — it reads it from the trusted token, never from the request body. A sala can't impersonate another sala by putting a different salaId in the JSON.</span>
+          </div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-line">
+          <div class="flow-dot" style="background:var(--accent2)"></div>
+          <div class="flow-connector"></div>
+        </div>
+        <div class="flow-body">
+          <div class="flow-title">3 — Service (all the logic)</div>
+          <div class="flow-detail">
+            Services hold every business rule. They talk to the database via EF Core and throw a
+            <code>ServiceException</code> when something goes wrong (e.g. duplicate document, persona not found).
+            The controller catches those exceptions and maps them to the right HTTP status code (404, 409, etc.).
+          </div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-line">
+          <div class="flow-dot" style="background:var(--green)"></div>
+          <div class="flow-connector"></div>
+        </div>
+        <div class="flow-body">
+          <div class="flow-title">4 — EF Core + MySQL</div>
+          <div class="flow-detail">
+            EF Core (the ORM) translates C# objects into SQL. The service never writes raw SQL — it works with
+            C# classes and calls <code>SaveChangesAsync()</code> to flush everything to MySQL in one round-trip.
+          </div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-line">
+          <div class="flow-dot" style="background:var(--muted)"></div>
+        </div>
+        <div class="flow-body">
+          <div class="flow-title">5 — Response goes back up the chain</div>
+          <div class="flow-detail">Service returns data → Controller wraps it in a DTO → JSON goes to the caller.</div>
+        </div>
+      </div>
+    </div>
+
+    <hr style="margin: 1.5rem 0;">
+
+    <p style="font-weight:600; color:#fff; margin-bottom:1rem;">Three concrete examples</p>
+
+    <!-- Read -->
+    <div style="margin-bottom:1.5rem;">
+      <div style="font-size:0.8rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--green); margin-bottom:0.6rem;">Read — GET /api/personas/{documento}</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; font-size:0.82rem;">
+        <div style="background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:0.8rem 1rem;">
+          <div style="color:var(--muted); margin-bottom:0.3rem; font-size:0.75rem; font-weight:600; text-transform:uppercase;">What happens</div>
+          Controller calls <code>PersonaService.GetByDocumentoAsync()</code>.<br>
+          Service queries MySQL for an active persona with that document number.<br>
+          If found → returns <code>PersonaDto</code>. If not → controller returns <strong>404</strong>.
+        </div>
+        <div style="background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:0.8rem 1rem;">
+          <div style="color:var(--muted); margin-bottom:0.3rem; font-size:0.75rem; font-weight:600; text-transform:uppercase;">DB writes</div>
+          <span style="color:var(--muted);">None. Pure read.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mutation -->
+    <div style="margin-bottom:1.5rem;">
+      <div style="font-size:0.8rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--red); margin-bottom:0.6rem;">Mutation — DELETE /api/personas/{documento}</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; font-size:0.82rem;">
+        <div style="background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:0.8rem 1rem;">
+          <div style="color:var(--muted); margin-bottom:0.3rem; font-size:0.75rem; font-weight:600; text-transform:uppercase;">What happens</div>
+          Service finds the persona. Sets <code>Activo = false</code> (never hard deletes).
+          Adds a <code>Cambio</code> row with <code>TipoCambio = "ELIMINAR"</code> and the <code>salaId</code> of who did it.
+          Both changes are saved in one <code>SaveChangesAsync()</code> call — atomic. Controller returns <strong>204 No Content</strong>.
+        </div>
+        <div style="background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:0.8rem 1rem;">
+          <div style="color:var(--muted); margin-bottom:0.3rem; font-size:0.75rem; font-weight:600; text-transform:uppercase;">DB writes</div>
+          <code>UPDATE Personas SET Activo=0 …</code><br>
+          <code>INSERT INTO Cambios …</code><br>
+          <span style="font-size:0.78rem; color:var(--muted);">Same transaction — either both succeed or neither does.</span>
+        </div>
+      </div>
+      <div class="note-box" style="margin-top:0.6rem; margin-bottom:0;">
+        <strong>This is the deletion that salas receive.</strong> When a sala calls <code>POST /api/entradas</code> and passes its last sync timestamp, the server returns that <code>ELIMINAR</code> Cambio record. The sala then marks that person as deleted in its own local database.
+      </div>
+    </div>
+
+    <!-- Entrada -->
+    <div>
+      <div style="font-size:0.8rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--yellow); margin-bottom:0.6rem;">Entry scan — POST /api/entradas</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; font-size:0.82rem;">
+        <div style="background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:0.8rem 1rem;">
+          <div style="color:var(--muted); margin-bottom:0.3rem; font-size:0.75rem; font-weight:600; text-transform:uppercase;">What happens</div>
+          Looks up the persona by document number (<code>Activo = true</code> only).<br>
+          Sets <code>acceso = true/false</code> accordingly.<br>
+          If allowed: updates <code>UltimoAcceso</code> to now.<br>
+          Writes an <code>Entrada</code> log row.<br>
+          Queries all <code>Cambios</code> newer than the sala's <code>ultimaSincronizacionLocal</code>.<br>
+          Returns everything in one response.
+        </div>
+        <div style="background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:0.8rem 1rem;">
+          <div style="color:var(--muted); margin-bottom:0.3rem; font-size:0.75rem; font-weight:600; text-transform:uppercase;">DB writes</div>
+          <code>UPDATE Personas SET UltimoAcceso=… </code> (if allowed)<br>
+          <code>INSERT INTO Entradas …</code><br>
+          <span style="font-size:0.78rem; color:var(--muted);">Same <code>SaveChangesAsync()</code> call.</span>
+        </div>
+      </div>
+    </div>
+
+    <hr style="margin: 1.5rem 0;">
+
+    <p style="font-weight:600; color:#fff; margin-bottom:0.8rem;">Rules that apply everywhere</p>
+    <table>
+      <thead><tr><th>Rule</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>salaId</code> always comes from the JWT, never from the request body</td>
+          <td>A sala can't forge which room it is — the server decided that when it issued the token</td>
+        </tr>
+        <tr>
+          <td>Every mutation (create / update / delete) writes a <code>Cambio</code> record</td>
+          <td>This is the change log that other salas pull during piggyback sync to stay up to date</td>
+        </tr>
+        <tr>
+          <td>Deletions are always soft (<code>Activo = false</code>), never <code>DELETE FROM</code></td>
+          <td>The <code>ELIMINAR</code> Cambio needs a row to reference; also keeps history intact</td>
+        </tr>
+        <tr>
+          <td>All DB calls use <code>async/await</code></td>
+          <td>Keeps the server responsive while waiting on MySQL — no thread sits blocked</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ── 7. API endpoints ── -->
+  <section>
+    <h2><span class="num">7</span> API endpoints</h2>
+    <p style="color:var(--muted); font-size:0.88rem; margin-bottom:1rem;">
+      Sala endpoints except <code>/api/auth/token</code> require a sala Bearer token.
+      Owner/Stats endpoints require an owner Bearer token (<code>role=owner</code>), obtained from <code>/api/auth/owner/login</code>.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>Path</th>
+          <th>What it does</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="tag tag-post">POST</span></td>
+          <td><code>/api/auth/token</code></td>
+          <td>Exchange API key for JWT token</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-post">POST</span></td>
+          <td><code>/api/entradas</code></td>
+          <td>Log entry attempt + piggyback sync (returns cambios)</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-get">GET</span></td>
+          <td><code>/api/personas/sync?desde=</code></td>
+          <td>Get all personas changed since a given timestamp</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-get">GET</span></td>
+          <td><code>/api/personas/{documento}</code></td>
+          <td>Look up a visitor by document number</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-get">GET</span></td>
+          <td><code>/api/personas/huella/{hash}</code></td>
+          <td>Look up a visitor by fingerprint hash</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-post">POST</span></td>
+          <td><code>/api/personas</code></td>
+          <td>Register a new visitor</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-put">PUT</span></td>
+          <td><code>/api/personas/{documento}</code></td>
+          <td>Update visitor name or fingerprint</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-delete">DELETE</span></td>
+          <td><code>/api/personas/{documento}</code></td>
+          <td>Soft-delete a visitor (sets Activo = false)</td>
+        </tr>
+        <tr>
+          <td colspan="3" style="background:var(--surface2); color:var(--muted); font-size:0.78rem; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; padding:0.5rem 1rem;">Owner Auth (dashboard) — no sala token needed</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-post">POST</span></td>
+          <td><code>/api/auth/owner/login</code></td>
+          <td>Login as owner — returns JWT with <code>role=owner</code></td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-post">POST</span></td>
+          <td><code>/api/auth/owner/set-password</code></td>
+          <td>Bootstrap: set owner password when no hash exists yet → 204</td>
+        </tr>
+        <tr>
+          <td colspan="3" style="background:var(--surface2); color:var(--muted); font-size:0.78rem; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; padding:0.5rem 1rem;">Stats — owner token required</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-get">GET</span></td>
+          <td><code>/api/stats/entries?from=&amp;to=&amp;sala=&amp;page=1&amp;pageSize=50</code></td>
+          <td>Paginated entry log; 400 <code>MISSING_RANGE</code> / <code>INVALID_RANGE</code>; pageSize max 200</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-get">GET</span></td>
+          <td><code>/api/stats/visitors?from=&amp;to=&amp;sala=</code></td>
+          <td>Unique visitor summary with entry counts and first/last seen</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-get">GET</span></td>
+          <td><code>/api/stats/salas</code></td>
+          <td>List of all registered sala names</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div style="margin-top:1rem; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:1rem 1.2rem;">
+      <div style="font-size:0.8rem; color:var(--muted); margin-bottom:0.5rem; font-weight:600; text-transform:uppercase; letter-spacing:0.05em;">All errors return this shape</div>
+      <pre style="margin:0; border:none; padding:0; background:transparent;">{ <span class="str">"error"</span>: <span class="str">"NOT_FOUND"</span>, <span class="str">"message"</span>: <span class="str">"Persona not found or inactive."</span> }</pre>
+    </div>
+  </section>
+
+  <!-- ── 8. Run it ── -->
+  <section>
+    <h2><span class="num">8</span> How to run it</h2>
+    <p>You need <strong>.NET 10 SDK</strong> and a <strong>MySQL 8</strong> instance running locally.</p>
+
+    <div class="note-box" style="margin-bottom:1.2rem;">
+      <strong>Where do you run these commands?</strong><br>
+      In your <strong>terminal</strong> (Terminal.app on Mac, or any shell). Navigate to the root of this project first
+      — that is the folder containing <code>Identitu.slnx</code>, e.g. <code>cd ~/Developer/gistra</code>.
+      All commands below are typed there and run locally on your machine, <em>not</em> inside any app or IDE.
+    </div>
+
+    <table class="env-table" style="margin-bottom:1.2rem;">
+      <thead>
+        <tr><th>Environment variable</th><th>What it is</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Jwt__Secret</td>
+          <td>HMAC signing key — must be at least 32 characters. You make this up; keep it secret.</td>
+        </tr>
+        <tr>
+          <td>ConnectionStrings__Default</td>
+          <td>MySQL connection string — swap in your actual DB host, user, and password</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p style="font-size:0.88rem; color:var(--muted); margin-bottom:0.4rem;"><strong style="color:var(--text);">Step 1</strong> — create the database tables <span style="color:var(--red)">(first time only, not needed on every restart)</span></p>
+    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.5rem;">
+      This is a <strong>terminal command</strong> run from the project root. It connects to MySQL and creates all
+      tables, then seeds the Sala1 credential row. You only need to run this once — on initial setup, or after
+      adding a new migration.
+    </p>
+    <pre><span class="cmt"># Terminal — run once from the project root (~/Developer/gistra)</span>
+ConnectionStrings__Default=<span class="str">"Server=localhost;Database=identitu;User=root;Password=root;"</span> \
+dotnet ef database update --project Identitu.Central</pre>
+
+    <p style="font-size:0.88rem; color:var(--muted); margin-bottom:0.4rem; margin-top:1.4rem;"><strong style="color:var(--text);">Step 2</strong> — start the API server</p>
+    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.5rem;">
+      Also a <strong>terminal command</strong> from the project root. This starts the web server and keeps running
+      until you press <kbd style="background:var(--surface2);border:1px solid var(--border);border-radius:3px;padding:0.1rem 0.3rem;font-size:0.78rem;">Ctrl+C</kbd>.
+      The env vars on the same line are how you pass secrets without hardcoding them in any file.
+    </p>
+    <pre><span class="cmt"># Terminal — run from the project root to start the API</span>
+Jwt__Secret=<span class="str">"your-secret-key-minimum-32-characters-long"</span> \
+ConnectionStrings__Default=<span class="str">"Server=localhost;Database=identitu;User=root;Password=root;"</span> \
+dotnet run --project Identitu.Central</pre>
+
+    <div class="note-box" style="margin-top:1.2rem;">
+      <strong>The <code>\</code> at the end of each line</strong> just means "this command continues on the next line."
+      You can also write the whole thing on one line with spaces between the parts. Both ways are identical.
+    </div>
+  </section>
+
+  <!-- ── 9. Test it ── -->
+  <section>
+    <h2><span class="num">9</span> How to run the tests</h2>
+    <pre>dotnet test</pre>
+    <p>
+      25 unit tests across the 3 service classes. They use an <strong>in-memory fake database</strong>
+      so <strong>you do not need MySQL running</strong> — tests are fully self-contained.
+    </p>
+    <table style="margin-top:0.8rem;">
+      <thead><tr><th>Test file</th><th>What it covers</th></tr></thead>
+      <tbody>
+        <tr><td><code>AuthServiceTests.cs</code></td><td>API key validation, token generation, inactive sala, bad key</td></tr>
+        <tr><td><code>PersonaServiceTests.cs</code></td><td>Create/update/delete, duplicate checks, soft delete logic</td></tr>
+        <tr><td><code>EntradaServiceTests.cs</code></td><td>Access granted/denied, cambio sync, entry log written</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ── 10. Quick curl example ── -->
+  <section>
+    <h2><span class="num">10</span> Quick curl example</h2>
+    <p style="font-size:0.88rem; color:var(--muted); margin-bottom:0.5rem;">Get a token:</p>
+    <pre>curl -X POST <span class="url">http://localhost:5000/api/auth/token</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"apiKey": "&lt;sala1-api-key&gt;", "salaId": "Sala1"}'</span>
+
+<span class="cmt">← { "token": "eyJhbGci..." }</span></pre>
+
+    <p style="font-size:0.88rem; color:var(--muted); margin-bottom:0.5rem; margin-top:1rem;">Use the token to log a visitor entry (piggyback sync):</p>
+    <pre>curl -X POST <span class="url">http://localhost:5000/api/entradas</span> \
+  -H <span class="str">"Authorization: Bearer eyJhbGci..."</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"numeroDocumento": "12345678", "ultimaSincronizacionLocal": "2026-01-01T00:00:00Z"}'</span>
+
+<span class="cmt">← {
+     "acceso": true,
+     "persona": { "nombre": "Juan García", ... },
+     "cambiosPendientes": [...],
+     "totalCambios": 3
+   }</span></pre>
+  </section>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Identitu Central — API Test Reference</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3350;
+      --accent: #6c8fff;
+      --accent2: #a78bfa;
+      --green: #4ade80;
+      --red: #f87171;
+      --yellow: #fbbf24;
+      --orange: #fb923c;
+      --text: #e2e8f0;
+      --muted: #8892aa;
+      --code-bg: #131622;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      padding: 2rem 1rem 5rem;
+    }
+
+    .container { max-width: 900px; margin: 0 auto; }
+
+    header {
+      text-align: center;
+      padding: 3rem 0 2.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 3rem;
+    }
+    header h1 { font-size: 2rem; font-weight: 700; color: #fff; letter-spacing: -0.5px; }
+    header h1 span { color: var(--accent); }
+    header p { color: var(--muted); margin-top: 0.5rem; font-size: 1rem; }
+    .badge {
+      display: inline-block;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.2rem 0.75rem;
+      font-size: 0.78rem;
+      color: var(--accent);
+      margin: 0.2rem;
+    }
+    .badges { margin-top: 0.9rem; }
+
+    /* ── Section headers ── */
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #fff;
+      margin: 2.5rem 0 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .section-num {
+      background: var(--accent);
+      color: #000;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border-radius: 999px;
+      width: 1.5rem;
+      height: 1.5rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ── Request card ── */
+    .req {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 1.2rem;
+      overflow: hidden;
+    }
+    .req-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.9rem 1.2rem;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+    .req-header:hover { background: var(--surface2); }
+    .req-title { font-weight: 600; color: #fff; font-size: 0.92rem; flex: 1; }
+    .req-url {
+      font-family: "SF Mono", "Fira Code", monospace;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .req-body { padding: 1.1rem 1.2rem; display: block; }
+
+    /* ── Method badges ── */
+    .method {
+      display: inline-block;
+      border-radius: 5px;
+      padding: 0.15rem 0.55rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      font-family: monospace;
+      letter-spacing: 0.04em;
+      min-width: 54px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .GET    { background: #1a3a2a; color: var(--green); }
+    .POST   { background: #2a2010; color: var(--yellow); }
+    .PUT    { background: #1a1f3a; color: var(--accent); }
+    .DELETE { background: #3a1a1a; color: var(--red); }
+
+    /* ── Status badges ── */
+    .status {
+      display: inline-block;
+      border-radius: 5px;
+      padding: 0.1rem 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-family: monospace;
+      flex-shrink: 0;
+    }
+    .s200 { background: #1a3a2a; color: var(--green); }
+    .s201 { background: #1a3a2a; color: var(--green); }
+    .s204 { background: #1a3a2a; color: var(--green); }
+    .s400 { background: #2a2010; color: var(--yellow); }
+    .s401 { background: #3a1a1a; color: var(--red); }
+    .s404 { background: #3a1a1a; color: var(--red); }
+    .s409 { background: #2a1a2a; color: var(--accent2); }
+
+    /* ── Code ── */
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+      font-family: "SF Mono", "Fira Code", monospace;
+      font-size: 0.8rem;
+      line-height: 1.8;
+      overflow-x: auto;
+      margin: 0;
+    }
+    .str  { color: var(--green); }
+    .num  { color: var(--yellow); }
+    .key  { color: var(--accent); }
+    .cmt  { color: #4a5568; font-style: italic; }
+    .bool { color: var(--accent2); }
+
+    /* ── Two-col layout for request/response ── */
+    .rr {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.9rem;
+    }
+    @media (max-width: 640px) { .rr { grid-template-columns: 1fr; } }
+
+    .rr-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.4rem;
+    }
+
+    /* ── Description ── */
+    .desc {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 0.9rem;
+      line-height: 1.6;
+    }
+    .desc strong { color: var(--text); }
+
+    /* ── Note box ── */
+    .note {
+      background: #1a1f3a;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 0.75rem 1rem;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 1.2rem;
+    }
+    .note strong { color: var(--text); }
+
+    /* ── Setup steps ── */
+    .setup-steps {
+      counter-reset: step;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      padding-bottom: 0.3rem;
+    }
+    .step-line {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .step-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #000;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      counter-increment: step;
+    }
+    .step-connector {
+      width: 2px;
+      flex: 1;
+      min-height: 24px;
+      background: var(--border);
+      margin: 3px 0;
+    }
+    .step-body {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.8rem 1rem;
+      margin-bottom: 0.5rem;
+      flex: 1;
+    }
+    .step-title { font-weight: 600; color: #fff; font-size: 0.88rem; }
+    .step-detail { font-size: 0.82rem; color: var(--muted); margin-top: 0.3rem; }
+    code {
+      font-family: "SF Mono", "Fira Code", monospace;
+      font-size: 0.85em;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.1em 0.35em;
+      color: var(--accent);
+    }
+
+    hr { border: none; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+
+    /* ── Variable table ── */
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th {
+      text-align: left;
+      padding: 0.5rem 1rem;
+      background: var(--surface2);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    td { padding: 0.65rem 1rem; border-top: 1px solid var(--border); vertical-align: top; }
+    tr:hover td { background: var(--surface); }
+    td:first-child { font-family: monospace; color: var(--accent); font-size: 0.85rem; }
+    td:last-child { color: var(--muted); font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1><span>Identitu</span> Central — API Test Reference</h1>
+    <p>All 29 requests with bodies, expected responses, and explanations</p>
+    <div class="badges">
+      <span class="badge">Base URL: http://localhost:5139</span>
+      <span class="badge">Auth: JWT Bearer</span>
+      <span class="badge">29 requests · 7 groups</span>
+    </div>
+  </header>
+
+  <!-- ── Setup ── -->
+  <div class="section-title">
+    <span class="section-num">0</span> Before you start
+  </div>
+
+  <div class="note">
+    <strong>Run in order.</strong> Each group builds state the next one depends on. Groups 1–4 must run top to bottom. Group 5 (error cases) can run at any point after a sala token is captured. Groups 6–7 are independent and require an owner token obtained in group 6.
+  </div>
+
+  <div class="setup-steps">
+    <div class="step">
+      <div class="step-line">
+        <div class="step-dot">1</div>
+        <div class="step-connector"></div>
+      </div>
+      <div class="step-body">
+        <div class="step-title">Start the server</div>
+        <div class="step-detail"><code>cd Identitu.Central &amp;&amp; dotnet run</code> — listens on port 5139</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-line">
+        <div class="step-dot">2</div>
+        <div class="step-connector"></div>
+      </div>
+      <div class="step-body">
+        <div class="step-title">Set <code>{{apiKey}}</code> in collection variables</div>
+        <div class="step-detail">Current value: <code>TotemKey2026</code></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-line">
+        <div class="step-dot">3</div>
+        <div class="step-connector"></div>
+      </div>
+      <div class="step-body">
+        <div class="step-title">Run <strong>0.2 Get token</strong></div>
+        <div class="step-detail">The test script auto-captures the JWT into <code>{{token}}</code> — all subsequent requests use it automatically via the collection-level Bearer auth.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-line">
+        <div class="step-dot">4</div>
+      </div>
+      <div class="step-body">
+        <div class="step-title">Run groups 1 → 5 in order</div>
+        <div class="step-detail">Use <strong>Run collection</strong> or click through each request manually.</div>
+      </div>
+    </div>
+  </div>
+
+  <br>
+  <table>
+    <thead><tr><th>Variable</th><th>Value</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>baseUrl</td><td><code>http://localhost:5139</code></td><td>Change if running on a different port</td></tr>
+      <tr><td>salaId</td><td><code>totem</code></td><td>The sala credential registered in appsettings</td></tr>
+      <tr><td>apiKey</td><td><code>TotemKey2026</code></td><td>Raw key — BCrypt hash stored in appsettings.Development.json</td></tr>
+      <tr><td>token</td><td><em>auto-captured</em></td><td>Set by the test script in 0.2, valid 8 hours</td></tr>
+      <tr><td>code1</td><td><code>TEST001A</code></td><td>Jose's document code — used in all single-client demos</td></tr>
+      <tr><td>code2</td><td><code>TEST002B</code></td><td>Maria's document code — used for multi-record sync demos</td></tr>
+      <tr><td>desde</td><td><code>2026-01-01T00:00:00</code></td><td>Piggyback timestamp — predates all test data so the delta always returns everything</td></tr>
+    </tbody>
+  </table>
+
+  <hr>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- GROUP 0 -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="section-title">
+    <span class="section-num" style="background:var(--muted)">0</span> Setup
+  </div>
+
+  <!-- 0.1 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">0.1 [DEV] Hash an API key</span>
+      <span class="req-url">/api/dev/hash?value={{apiKey}}</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Development-only endpoint — not available in production. Runs BCrypt on the raw <code>value</code> and returns the hash you paste into <code>appsettings.Development.json</code> under <code>Salas:totem</code>. No auth required.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request</div>
+          <pre><span class="cmt">// No body. Query param only:</span>
+?value=TotemKey2026</pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 200</div>
+          <pre>{
+  <span class="key">"hash"</span>: <span class="str">"$2a$11$Mp5yYD..."</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 0.2 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method POST">POST</span>
+      <span class="req-title">0.2 Get token</span>
+      <span class="req-url">/api/auth/token</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Verifies the raw key against the BCrypt hash stored in <code>appsettings.Development.json</code>. Returns a <strong>JWT valid for 8 hours</strong>. The test script auto-captures it into <code>{{token}}</code> — all subsequent requests send it automatically as <code>Authorization: Bearer …</code></p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request body</div>
+          <pre>{
+  <span class="key">"salaId"</span>: <span class="str">"totem"</span>,
+  <span class="key">"apiKey"</span>: <span class="str">"TotemKey2026"</span>
+}</pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 200</div>
+          <pre>{
+  <span class="key">"token"</span>: <span class="str">"eyJhbGci..."</span>
+}
+<span class="cmt">// JWT contains sala claim = "totem"
+// Used as createdBy / modifiedBy on writes</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- GROUP 1 -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="section-title">
+    <span class="section-num">1</span> Client lifecycle
+  </div>
+
+  <div class="note">
+    The <strong>Client</strong> is a registered person in the central database. Salas keep a local cache of clients; this group shows the full CRUD lifecycle plus sync.
+  </div>
+
+  <!-- 1.1 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method POST">POST</span>
+      <span class="req-title">1.1 Create client — Jose</span>
+      <span class="req-url">/api/clients</span>
+      <span class="status s201">201</span>
+    </div>
+    <div class="req-body">
+      <p class="desc"><code>createdBy</code> is set automatically from the JWT's <code>sala</code> claim (<code>"totem"</code>). The response includes a <code>Location</code> header pointing to <code>GET /api/clients/TEST001A</code>.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request body</div>
+          <pre>{
+  <span class="key">"code"</span>: <span class="str">"TEST001A"</span>,
+  <span class="key">"documentType"</span>: <span class="str">"DNI/NIF"</span>,
+  <span class="key">"name"</span>: <span class="str">"JOSE"</span>,
+  <span class="key">"lastName"</span>: <span class="str">"FERNANDEZ"</span>,
+  <span class="key">"dateOfBirth"</span>: <span class="str">"1986-03-16"</span>,
+  <span class="key">"email"</span>: <span class="str">"jose@example.com"</span>,
+  <span class="key">"comments"</span>: <span class="str">""</span>,
+  <span class="key">"phone"</span>: <span class="str">""</span>,
+  <span class="key">"code2"</span>: <span class="str">""</span>,
+  <span class="key">"document2Type"</span>: <span class="str">""</span>
+}</pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 201</div>
+          <pre>{
+  <span class="key">"id"</span>: <span class="num">1</span>,
+  <span class="key">"code"</span>: <span class="str">"TEST001A"</span>,
+  <span class="key">"name"</span>: <span class="str">"JOSE"</span>,
+  <span class="key">"lastName"</span>: <span class="str">"FERNANDEZ"</span>,
+  <span class="key">"createdBy"</span>: <span class="str">"totem"</span>,
+  <span class="key">"deleted"</span>: <span class="str">"9999-12-31T23:59:59"</span>,
+  ...
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1.2 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method POST">POST</span>
+      <span class="req-title">1.2 Create client — Maria</span>
+      <span class="req-url">/api/clients</span>
+      <span class="status s201">201</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Second client used to show the sync delta returning multiple records.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request body</div>
+          <pre>{
+  <span class="key">"code"</span>: <span class="str">"TEST002B"</span>,
+  <span class="key">"documentType"</span>: <span class="str">"DNI/NIF"</span>,
+  <span class="key">"name"</span>: <span class="str">"MARIA"</span>,
+  <span class="key">"lastName"</span>: <span class="str">"LOPEZ"</span>,
+  <span class="key">"dateOfBirth"</span>: <span class="str">"1992-07-22"</span>,
+  <span class="key">"email"</span>: <span class="str">"maria@example.com"</span>,
+  <span class="key">"phone"</span>: <span class="str">"+34600000000"</span>,
+  <span class="key">"comments"</span>: <span class="str">""</span>,
+  <span class="key">"code2"</span>: <span class="str">""</span>,
+  <span class="key">"document2Type"</span>: <span class="str">""</span>
+}</pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 201</div>
+          <pre>{
+  <span class="key">"code"</span>: <span class="str">"TEST002B"</span>,
+  <span class="key">"name"</span>: <span class="str">"MARIA"</span>,
+  <span class="key">"lastName"</span>: <span class="str">"LOPEZ"</span>,
+  <span class="key">"createdBy"</span>: <span class="str">"totem"</span>,
+  <span class="key">"deleted"</span>: <span class="str">"9999-12-31T23:59:59"</span>,
+  ...
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1.3 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">1.3 Get Jose by code</span>
+      <span class="req-url">/api/clients/{{code1}}</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Simple lookup by document code. Returns a single <code>ClientDto</code>. <strong>No sync delta</strong> — this is what a sala calls when a visitor scans their ID and the code isn't in the sala's local cache yet.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request</div>
+          <pre><span class="cmt">// No body. Auth header only.</span>
+GET /api/clients/TEST001A</pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 200</div>
+          <pre>{
+  <span class="key">"code"</span>: <span class="str">"TEST001A"</span>,
+  <span class="key">"name"</span>: <span class="str">"JOSE"</span>,
+  <span class="key">"lastName"</span>: <span class="str">"FERNANDEZ"</span>,
+  <span class="key">"deleted"</span>: <span class="str">"9999-12-31T23:59:59"</span>,
+  ...
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1.4 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">1.4 Get Jose + piggyback sync</span>
+      <span class="req-url">/api/clients/{{code1}}?desde={{desde}}</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Same lookup but with <code>?desde=</code> appended. <strong>One round-trip gets both the client AND the full sync delta</strong> — every record modified since the sala's last contact. The sala saves that timestamp and sends it on the next request. No extra sync call needed.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request</div>
+          <pre>GET /api/clients/TEST001A
+  ?desde=2026-01-01T00:00:00</pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 200</div>
+          <pre>{
+  <span class="key">"client"</span>: {
+    <span class="key">"code"</span>: <span class="str">"TEST001A"</span>,
+    ...
+  },
+  <span class="key">"changes"</span>: [
+    { <span class="key">"code"</span>: <span class="str">"TEST001A"</span>, ... },
+    { <span class="key">"code"</span>: <span class="str">"TEST002B"</span>, ... }
+  ]
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1.5 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method PUT">PUT</span>
+      <span class="req-title">1.5 Update Jose</span>
+      <span class="req-url">/api/clients/{{code1}}</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc"><strong>Partial update</strong> — only fields present in the body are changed. Omitted fields (like <code>lastName</code>, <code>dateOfBirth</code>) are preserved exactly. Bumps the <code>modified</code> timestamp, so this change will appear in the next sync delta any sala requests.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request body</div>
+          <pre>{
+  <span class="key">"name"</span>: <span class="str">"JOSE ANTONIO"</span>,
+  <span class="key">"email"</span>: <span class="str">"joseantonio@example.com"</span>,
+  <span class="key">"phone"</span>: <span class="str">"+34611222333"</span>
+}</pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 200</div>
+          <pre>{
+  <span class="key">"code"</span>: <span class="str">"TEST001A"</span>,
+  <span class="key">"name"</span>: <span class="str">"JOSE ANTONIO"</span>,
+  <span class="key">"lastName"</span>: <span class="str">"FERNANDEZ"</span>,
+  <span class="cmt">// lastName unchanged ↑</span>
+  <span class="key">"email"</span>: <span class="str">"joseantonio@example.com"</span>,
+  <span class="key">"phone"</span>: <span class="str">"+34611222333"</span>,
+  ...
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1.6 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">1.6 Full sync</span>
+      <span class="req-url">/api/clients/sync?desde={{desde}}</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Returns <strong>every client modified since <code>desde</code></strong>, including deleted ones. Used by a sala on first boot or after a long offline period to rebuild its local cache. Should return Jose (updated) and Maria.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request</div>
+          <pre>GET /api/clients/sync
+  ?desde=2026-01-01T00:00:00</pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 200</div>
+          <pre>[
+  {
+    <span class="key">"code"</span>: <span class="str">"TEST001A"</span>,
+    <span class="key">"name"</span>: <span class="str">"JOSE ANTONIO"</span>,
+    ...
+  },
+  {
+    <span class="key">"code"</span>: <span class="str">"TEST002B"</span>,
+    <span class="key">"name"</span>: <span class="str">"MARIA"</span>,
+    ...
+  }
+]</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- GROUP 2 -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="section-title">
+    <span class="section-num">2</span> Fingerprint lookup
+  </div>
+
+  <div class="note">
+    The <code>fingers_sp</code> table is populated by the biometric terminal (new machine, ISO19794-2 templates). The terminal does the biometric match and resolves it to a document code — this API just confirms enrollment and returns the client record. Maria (<code>TEST002B</code>) has a fingerprint seeded for these tests.
+  </div>
+
+  <!-- 2.1 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">2.1 Lookup by huella — fingerprint enrolled</span>
+      <span class="req-url">/api/clients/huella/{{code2}}</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Maria has a fingerprint enrolled in <code>fingers_sp</code>. The server confirms enrollment, then falls through to the normal client lookup and returns the full <code>ClientDto</code>.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request</div>
+          <pre>GET /api/clients/huella/TEST002B</pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 200</div>
+          <pre>{
+  <span class="key">"code"</span>: <span class="str">"TEST002B"</span>,
+  <span class="key">"name"</span>: <span class="str">"MARIA"</span>,
+  <span class="key">"lastName"</span>: <span class="str">"LOPEZ"</span>,
+  <span class="key">"dateOfBirth"</span>: <span class="str">"1992-07-22"</span>,
+  <span class="key">"deleted"</span>: <span class="str">"9999-12-31T23:59:59"</span>,
+  ...
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2.2 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">2.2 Lookup by huella + piggyback</span>
+      <span class="req-url">/api/clients/huella/{{code2}}?desde={{desde}}</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Same lookup with <code>?desde=</code>. Returns <code>{ client, changes }</code> — the client record and the full sync delta in one call.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request</div>
+          <pre>GET /api/clients/huella/TEST002B
+  ?desde=2026-01-01T00:00:00</pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 200</div>
+          <pre>{
+  <span class="key">"client"</span>: {
+    <span class="key">"code"</span>: <span class="str">"TEST002B"</span>,
+    <span class="key">"name"</span>: <span class="str">"MARIA"</span>,
+    ...
+  },
+  <span class="key">"changes"</span>: [ ... ]
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2.3 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">2.3 Lookup by huella — no fingerprint enrolled</span>
+      <span class="req-url">/api/clients/huella/{{code1}}</span>
+      <span class="status s404">404</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Jose has no fingerprint in <code>fingers_sp</code>. The check fails immediately — does not proceed to the client lookup.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request</div>
+          <pre>GET /api/clients/huella/TEST001A</pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 404</div>
+          <pre>{
+  <span class="key">"error"</span>: <span class="str">"NOT_FOUND"</span>,
+  <span class="key">"message"</span>: <span class="str">"No active client with
+  fingerprint enrolled
+  for this code."</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2.4 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">2.4 Lookup by huella + piggyback — no fingerprint</span>
+      <span class="req-url">/api/clients/huella/{{code1}}?desde={{desde}}</span>
+      <span class="status s404">404</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Fingerprint check happens before the piggyback logic, so <code>?desde=</code> doesn't change the outcome — still 404.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request</div>
+          <pre>GET /api/clients/huella/TEST001A
+  ?desde=2026-01-01T00:00:00</pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 404</div>
+          <pre>{
+  <span class="key">"error"</span>: <span class="str">"NOT_FOUND"</span>,
+  ...
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- GROUP 3 -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="section-title">
+    <span class="section-num">3</span> Access log (Entradas)
+  </div>
+
+  <div class="note">
+    <strong>The sala decides access, not this API.</strong> <code>POST /api/entradas</code> is a log call — the sala already acted on the scan. The server confirms whether the client is active in the DB (<code>acceso</code>), writes the event to <code>control_statics</code>, and returns the piggyback delta. <code>lastSync</code> in the body drives the delta.
+  </div>
+
+  <!-- 3.1 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method POST">POST</span>
+      <span class="req-title">3.1 Log access — Maria (acceso: true)</span>
+      <span class="req-url">/api/entradas</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Maria exists and is not deleted → <code>acceso: true</code>, event written to <code>control_statics</code>. <code>changes</code> returns everything modified since <code>lastSync</code>.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request body</div>
+          <pre>{
+  <span class="key">"code"</span>: <span class="str">"TEST002B"</span>,
+  <span class="key">"tipoDocumento"</span>: <span class="str">"DNI/NIF"</span>,
+  <span class="key">"evento"</span>: <span class="str">"ENTRADA"</span>,
+  <span class="key">"tipo"</span>: <span class="str">"huella"</span>,
+  <span class="key">"modo"</span>: <span class="str">"normal"</span>,
+  <span class="key">"mrzString"</span>: <span class="str">""</span>,
+  <span class="key">"mrzTipo"</span>: <span class="str">""</span>,
+  <span class="key">"lastSync"</span>: <span class="str">"2026-01-01T00:00:00"</span>
+}</pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 200</div>
+          <pre>{
+  <span class="key">"acceso"</span>: <span class="bool">true</span>,
+  <span class="key">"client"</span>: {
+    <span class="key">"code"</span>: <span class="str">"TEST002B"</span>,
+    <span class="key">"name"</span>: <span class="str">"MARIA"</span>,
+    ...
+  },
+  <span class="key">"changes"</span>: [ ... ]
+  <span class="cmt">// all records since lastSync</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3.2 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method POST">POST</span>
+      <span class="req-title">3.2 Log access — unknown code (acceso: false)</span>
+      <span class="req-url">/api/entradas</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Code not found in DB → <code>acceso: false</code>, <code>client: null</code>, nothing written to <code>control_statics</code>. <code>changes</code> is still piggybacked regardless.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request body</div>
+          <pre>{
+  <span class="key">"code"</span>: <span class="str">"UNKNOWN99X"</span>,
+  <span class="key">"tipoDocumento"</span>: <span class="str">"DNI/NIF"</span>,
+  <span class="key">"evento"</span>: <span class="str">"ENTRADA"</span>,
+  <span class="key">"tipo"</span>: <span class="str">"documento"</span>,
+  <span class="key">"modo"</span>: <span class="str">"normal"</span>,
+  <span class="key">"mrzString"</span>: <span class="str">""</span>,
+  <span class="key">"mrzTipo"</span>: <span class="str">""</span>,
+  <span class="key">"lastSync"</span>: <span class="str">"2026-01-01T00:00:00"</span>
+}</pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 200</div>
+          <pre>{
+  <span class="key">"acceso"</span>: <span class="bool">false</span>,
+  <span class="key">"client"</span>: <span class="bool">null</span>,
+  <span class="key">"changes"</span>: [ ... ]
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- GROUP 4 -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="section-title">
+    <span class="section-num">4</span> Delete &amp; post-delete state
+  </div>
+
+  <div class="note">
+    <strong>Soft delete:</strong> the row is never removed from the DB. <code>deleted</code> is set to <code>DateTime.Now</code> and <code>modified</code> is also bumped. Because <code>modified</code> just changed, the deleted record shows up in the next sync delta automatically — salas learn about deletions for free.
+  </div>
+
+  <!-- 4.1 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method DELETE">DELETE</span>
+      <span class="req-title">4.1 Delete Jose + piggyback delta</span>
+      <span class="req-url">/api/clients/{{code1}}?desde={{desde}}</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Soft-deletes Jose and immediately returns the sync delta. Jose's own deleted record appears in <code>changes</code> because his <code>modified</code> was just bumped. The sala's cache learns about the deletion in the same response — no extra round-trip.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request</div>
+          <pre>DELETE /api/clients/TEST001A
+  ?desde=2026-01-01T00:00:00
+<span class="cmt">// No body</span></pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 200</div>
+          <pre>{
+  <span class="key">"changes"</span>: [
+    {
+      <span class="key">"code"</span>: <span class="str">"TEST001A"</span>,
+      <span class="key">"deleted"</span>: <span class="str">"2026-06-05T..."</span>,
+      <span class="cmt">// deleted ≠ 9999 → sala
+      // evicts from cache</span>
+    },
+    {
+      <span class="key">"code"</span>: <span class="str">"TEST002B"</span>,
+      ...
+    }
+  ]
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4.2 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">4.2 Get Jose after delete — 404</span>
+      <span class="req-url">/api/clients/{{code1}}</span>
+      <span class="status s404">404</span>
+    </div>
+    <div class="req-body">
+      <p class="desc"><code>GetByCodeAsync</code> filters <code>WHERE deleted = 9999-sentinel</code>. Jose's row exists in the DB but is invisible to this query.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request</div>
+          <pre>GET /api/clients/TEST001A</pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 404</div>
+          <pre>{
+  <span class="key">"error"</span>: <span class="str">"NOT_FOUND"</span>,
+  <span class="key">"message"</span>: <span class="str">"Client not found
+  or deleted."</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4.3 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method POST">POST</span>
+      <span class="req-title">4.3 Log access — deleted Jose (acceso: false)</span>
+      <span class="req-url">/api/entradas</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Jose's code is sent but he is deleted. The DB query filters by the sentinel, so he is not found → <code>acceso: false</code>, no log written. A sala that still has Jose in its local cache would use this response to evict him.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request body</div>
+          <pre>{
+  <span class="key">"code"</span>: <span class="str">"TEST001A"</span>,
+  <span class="key">"tipoDocumento"</span>: <span class="str">"DNI/NIF"</span>,
+  <span class="key">"evento"</span>: <span class="str">"ENTRADA"</span>,
+  <span class="key">"tipo"</span>: <span class="str">"documento"</span>,
+  <span class="key">"modo"</span>: <span class="str">"normal"</span>,
+  <span class="key">"mrzString"</span>: <span class="str">""</span>,
+  <span class="key">"mrzTipo"</span>: <span class="str">""</span>,
+  <span class="key">"lastSync"</span>: <span class="str">"2026-01-01T00:00:00"</span>
+}</pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 200</div>
+          <pre>{
+  <span class="key">"acceso"</span>: <span class="bool">false</span>,
+  <span class="key">"client"</span>: <span class="bool">null</span>,
+  <span class="key">"changes"</span>: [ ... ]
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- GROUP 5 -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="section-title">
+    <span class="section-num">5</span> Error cases
+  </div>
+
+  <!-- 5.1 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method POST">POST</span>
+      <span class="req-title">5.1 Wrong API key → 401</span>
+      <span class="req-url">/api/auth/token</span>
+      <span class="status s401">401</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Wrong raw key fails <code>BCrypt.Verify</code>. The hash is never exposed in the error.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request body</div>
+          <pre>{
+  <span class="key">"salaId"</span>: <span class="str">"totem"</span>,
+  <span class="key">"apiKey"</span>: <span class="str">"wrongkey"</span>
+}</pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 401</div>
+          <pre>{
+  <span class="key">"error"</span>: <span class="str">"INVALID_CREDENTIALS"</span>,
+  <span class="key">"message"</span>: <span class="str">"Invalid sala ID
+  or API key."</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5.2 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">5.2 No token on protected endpoint → 401</span>
+      <span class="req-url">/api/clients/{{code2}}</span>
+      <span class="status s401">401</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">No <code>Authorization</code> header. The JWT middleware rejects the request before it reaches the controller.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request</div>
+          <pre>GET /api/clients/TEST002B
+<span class="cmt">// No Authorization header</span></pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 401</div>
+          <pre><span class="cmt">// Empty body — rejected by
+// middleware before controller</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5.3 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method POST">POST</span>
+      <span class="req-title">5.3 Duplicate create → 409</span>
+      <span class="req-url">/api/clients</span>
+      <span class="status s409">409</span>
+    </div>
+    <div class="req-body">
+      <p class="desc"><code>CreateAsync</code> checks <code>AnyAsync</code> across ALL rows regardless of deleted status. You cannot reuse a code even if the original record was soft-deleted.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request body</div>
+          <pre>{
+  <span class="key">"code"</span>: <span class="str">"TEST002B"</span>,
+  <span class="cmt">// Maria already exists ↑</span>
+  ...
+}</pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 409</div>
+          <pre>{
+  <span class="key">"error"</span>: <span class="str">"DUPLICATE_CODE"</span>,
+  <span class="key">"message"</span>: <span class="str">"A client with this
+  code already exists."</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5.4 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method DELETE">DELETE</span>
+      <span class="req-title">5.4 Delete already-deleted client → 409</span>
+      <span class="req-url">/api/clients/{{code1}}</span>
+      <span class="status s409">409</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Jose was soft-deleted in 4.1. <code>SoftDeleteAsync</code> checks <code>deleted != sentinel</code> and rejects the request.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request</div>
+          <pre>DELETE /api/clients/TEST001A</pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 409</div>
+          <pre>{
+  <span class="key">"error"</span>: <span class="str">"ALREADY_DELETED"</span>,
+  <span class="key">"message"</span>: <span class="str">"Client is already
+  deleted."</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5.5 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">5.5 Get non-existent client → 404</span>
+      <span class="req-url">/api/clients/DOESNOTEXIST</span>
+      <span class="status s404">404</span>
+    </div>
+    <div class="req-body">
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request</div>
+          <pre>GET /api/clients/DOESNOTEXIST</pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 404</div>
+          <pre>{
+  <span class="key">"error"</span>: <span class="str">"NOT_FOUND"</span>,
+  <span class="key">"message"</span>: <span class="str">"Client not found
+  or deleted."</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5.6 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method PUT">PUT</span>
+      <span class="req-title">5.6 Update non-existent client → 404</span>
+      <span class="req-url">/api/clients/DOESNOTEXIST</span>
+      <span class="status s404">404</span>
+    </div>
+    <div class="req-body">
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request body</div>
+          <pre>{ <span class="key">"name"</span>: <span class="str">"GHOST"</span> }</pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 404</div>
+          <pre>{
+  <span class="key">"error"</span>: <span class="str">"NOT_FOUND"</span>,
+  ...
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5.7 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">5.7 Sync without ?desde → 400</span>
+      <span class="req-url">/api/clients/sync</span>
+      <span class="status s400">400</span>
+    </div>
+    <div class="req-body">
+      <p class="desc"><code>?desde</code> is required for sync. Omitting it resolves to <code>DateTime.MinValue</code> which the controller catches and rejects.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request</div>
+          <pre>GET /api/clients/sync
+<span class="cmt">// No ?desde param</span></pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 400</div>
+          <pre>{
+  <span class="key">"error"</span>: <span class="str">"INVALID_DATE"</span>,
+  <span class="key">"message"</span>: <span class="str">"Query param 'desde'
+  is required."</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- GROUP 6 -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="section-title">
+    <span class="section-num">6</span> Owner auth (dashboard)
+  </div>
+
+  <div class="note">
+    Owner = a <code>users</code> row with <code>rol = 1</code> (configurable via <code>Owner:Rol</code>). Auth reuses the existing <code>users.password</code> column with BCrypt — no schema change. The owner JWT carries <code>role=owner</code> and is required for all Stats endpoints. It is <strong>separate</strong> from the sala JWT.
+  </div>
+
+  <!-- 6.1 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method POST">POST</span>
+      <span class="req-title">6.1 Owner login → 200</span>
+      <span class="req-url">/api/auth/owner/login</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Verifies <code>login</code> + <code>password</code> against the BCrypt hash stored in <code>users.password</code>. Returns a <strong>JWT with <code>role=owner</code></strong>. Use this token as the Bearer token for all Stats requests.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request body</div>
+          <pre>{
+  <span class="key">"login"</span>: <span class="str">"admin"</span>,
+  <span class="key">"password"</span>: <span class="str">"..."</span>
+}</pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 200</div>
+          <pre>{
+  <span class="key">"token"</span>: <span class="str">"eyJhbGci..."</span>
+}
+<span class="cmt">// JWT contains role=owner claim
+// Required for all /api/stats/* endpoints</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6.2 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method POST">POST</span>
+      <span class="req-title">6.2 Owner login — wrong password → 401</span>
+      <span class="req-url">/api/auth/owner/login</span>
+      <span class="status s401">401</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Wrong password fails BCrypt verification → <code>401 INVALID_CREDENTIALS</code>.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request body</div>
+          <pre>{
+  <span class="key">"login"</span>: <span class="str">"admin"</span>,
+  <span class="key">"password"</span>: <span class="str">"wrongpassword"</span>
+}</pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 401</div>
+          <pre>{
+  <span class="key">"error"</span>: <span class="str">"INVALID_CREDENTIALS"</span>,
+  <span class="key">"message"</span>: <span class="str">"..."</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6.3 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method POST">POST</span>
+      <span class="req-title">6.3 Owner set-password (bootstrap) → 204</span>
+      <span class="req-url">/api/auth/owner/set-password</span>
+      <span class="status s204">204</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Sets the BCrypt password for the owner account. Only works when <code>users.password</code> is not yet set (first login bootstrap). Returns <code>204 No Content</code> on success; <code>409 PASSWORD_ALREADY_SET</code> if a hash already exists.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request body</div>
+          <pre>{
+  <span class="key">"login"</span>: <span class="str">"admin"</span>,
+  <span class="key">"newPassword"</span>: <span class="str">"..."</span>
+}</pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 204</div>
+          <pre><span class="cmt">// No body</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6.4 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method POST">POST</span>
+      <span class="req-title">6.4 Owner login — password not set yet → 409</span>
+      <span class="req-url">/api/auth/owner/login</span>
+      <span class="status s409">409</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">If the owner's password column has no hash set, login returns <code>409 PASSWORD_NOT_SET</code>. Call <code>POST /api/auth/owner/set-password</code> first to bootstrap the account.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request body</div>
+          <pre>{
+  <span class="key">"login"</span>: <span class="str">"admin"</span>,
+  <span class="key">"password"</span>: <span class="str">"anything"</span>
+}</pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 409</div>
+          <pre>{
+  <span class="key">"error"</span>: <span class="str">"PASSWORD_NOT_SET"</span>,
+  <span class="key">"message"</span>: <span class="str">"..."</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- GROUP 7 -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="section-title">
+    <span class="section-num">7</span> Stats (owner token required)
+  </div>
+
+  <div class="note">
+    All three endpoints require <code>Authorization: Bearer &lt;owner-token&gt;</code> — the token returned by <code>/api/auth/owner/login</code>. A sala token will be rejected.
+  </div>
+
+  <!-- 7.1 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">7.1 Entry log — paginated</span>
+      <span class="req-url">/api/stats/entries?from=&amp;to=&amp;sala=&amp;page=1&amp;pageSize=50</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Returns a paginated list of entry log records within the given date range. <code>from</code> and <code>to</code> (ISO 8601) are required. <code>sala</code> is optional to filter by room. <code>pageSize</code> is capped at 200.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request</div>
+          <pre>GET /api/stats/entries
+  ?from=2026-01-01T00:00:00Z
+  &amp;to=2026-12-31T23:59:59Z
+  &amp;sala=Sala1
+  &amp;page=1
+  &amp;pageSize=50</pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 200</div>
+          <pre>{
+  <span class="key">"total"</span>: <span class="num">120</span>,
+  <span class="key">"page"</span>: <span class="num">1</span>,
+  <span class="key">"pageSize"</span>: <span class="num">50</span>,
+  <span class="key">"items"</span>: [
+    {
+      <span class="key">"id"</span>: <span class="num">1</span>,
+      <span class="key">"fecha"</span>: <span class="str">"2026-06-01T..."</span>,
+      <span class="key">"code"</span>: <span class="str">"TEST002B"</span>,
+      <span class="key">"name"</span>: <span class="str">"MARIA"</span>,
+      <span class="key">"surname"</span>: <span class="str">"LOPEZ"</span>,
+      <span class="key">"sala"</span>: <span class="str">"Sala1"</span>,
+      <span class="key">"tipoDocumento"</span>: <span class="str">"DNI/NIF"</span>,
+      <span class="key">"tipo"</span>: <span class="str">"huella"</span>
+    },
+    ...
+  ]
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7.2 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">7.2 Entry log — missing range → 400</span>
+      <span class="req-url">/api/stats/entries</span>
+      <span class="status s400">400</span>
+    </div>
+    <div class="req-body">
+      <p class="desc"><code>from</code> and <code>to</code> are both required. Omitting either returns <code>400 MISSING_RANGE</code>. If <code>to</code> is before <code>from</code>, returns <code>400 INVALID_RANGE</code>.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request</div>
+          <pre>GET /api/stats/entries
+<span class="cmt">// No ?from or ?to params</span></pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 400</div>
+          <pre>{
+  <span class="key">"error"</span>: <span class="str">"MISSING_RANGE"</span>,
+  <span class="key">"message"</span>: <span class="str">"..."</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7.3 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">7.3 Visitor summary</span>
+      <span class="req-url">/api/stats/visitors?from=&amp;to=&amp;sala=</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Returns one record per unique visitor with entry count, first seen, and last seen within the given date range. <code>sala</code> is optional.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request</div>
+          <pre>GET /api/stats/visitors
+  ?from=2026-01-01T00:00:00Z
+  &amp;to=2026-12-31T23:59:59Z</pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 200</div>
+          <pre>[
+  {
+    <span class="key">"code"</span>: <span class="str">"TEST002B"</span>,
+    <span class="key">"name"</span>: <span class="str">"MARIA"</span>,
+    <span class="key">"surname"</span>: <span class="str">"LOPEZ"</span>,
+    <span class="key">"entryCount"</span>: <span class="num">7</span>,
+    <span class="key">"firstSeen"</span>: <span class="str">"2026-01-10T..."</span>,
+    <span class="key">"lastSeen"</span>: <span class="str">"2026-06-15T..."</span>
+  },
+  ...
+]</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7.4 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">7.4 List salas</span>
+      <span class="req-url">/api/stats/salas</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Returns the list of all registered sala names. No parameters required.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request</div>
+          <pre>GET /api/stats/salas</pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 200</div>
+          <pre>[
+  <span class="str">"Sala1"</span>,
+  <span class="str">"Sala2"</span>
+]</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

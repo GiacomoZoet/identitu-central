@@ -1,0 +1,892 @@
+{
+  "info": {
+    "name": "Identitu Central — Full API Demo",
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "description": "Full walkthrough: startup → hash key → auth → client lifecycle → piggyback sync → access log → error cases.\n\nBefore running:\n1. dotnet run (from Identitu.Central/)\n2. Set {{apiKey}} in collection Variables to your chosen raw key\n3. Run 0.1 → copy hash → paste into appsettings.Development.json under Salas:totem → restart server\n4. Run 0.2 → token auto-captured into {{token}}\n5. Run folders 1–5 in order",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5139", "type": "string" },
+    { "key": "salaId",  "value": "totem",                 "type": "string" },
+    { "key": "apiKey",  "value": "TotemKey2026",  "type": "string" },
+    { "key": "token",   "value": "",                       "type": "string" },
+    { "key": "code1",   "value": "TEST001A",               "type": "string" },
+    { "key": "code2",   "value": "TEST002B",               "type": "string" },
+    { "key": "desde",       "value": "2026-01-01T00:00:00",    "type": "string" },
+    { "key": "ownerToken", "value": "",                       "type": "string" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "0 · Setup",
+      "id": "folder-0000-0000-0000-000000000000",
+      "item": [
+        {
+          "id": "req-0001-0000-0000-0000-000000000000",
+          "name": "0.1 [DEV] Hash an API key",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/dev/hash?value={{apiKey}}",
+            "description": "Development only — returns the BCrypt hash of {{apiKey}}. Paste the hash into appsettings.Development.json under Salas:totem, restart the server."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('hash returned', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.hash).to.be.a('string').and.match(/^\\$2/);",
+                  "    console.log('Paste into appsettings.Development.json → Salas:totem:', json.hash);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "req-0002-0000-0000-0000-000000000000",
+          "name": "0.2 Get token",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"salaId\": \"{{salaId}}\",\n  \"apiKey\": \"{{apiKey}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/auth/token",
+            "description": "Verifies the raw key against the BCrypt hash in appsettings. Returns a JWT valid for 8 hours. Test script auto-captures it into {{token}}."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('token captured', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.token).to.be.a('string').and.have.length.above(20);",
+                  "    pm.collectionVariables.set('token', json.token);",
+                  "    console.log('Token captured — all subsequent requests are authorized.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1 · Client lifecycle",
+      "id": "folder-0001-0000-0000-0000-000000000000",
+      "item": [
+        {
+          "id": "req-0003-0000-0000-0000-000000000000",
+          "name": "1.1 Create client — Jose",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{code1}}\",\n  \"documentType\": \"DNI/NIF\",\n  \"name\": \"JOSE\",\n  \"lastName\": \"FERNANDEZ\",\n  \"dateOfBirth\": \"1986-03-16\",\n  \"comments\": \"\",\n  \"email\": \"jose@example.com\",\n  \"phone\": \"\",\n  \"code2\": \"\",\n  \"document2Type\": \"\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/clients",
+            "description": "Creates Jose. createdBy is set from the JWT sala claim (totem). Returns 201 Created."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('correct client returned', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.code).to.eql(pm.collectionVariables.get('code1'));",
+                  "    pm.expect(json.name).to.eql('JOSE');",
+                  "    pm.expect(json.createdBy).to.eql('totem');",
+                  "    pm.expect(json.deleted).to.include('9999');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "req-0004-0000-0000-0000-000000000000",
+          "name": "1.2 Create client — Maria",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{code2}}\",\n  \"documentType\": \"DNI/NIF\",\n  \"name\": \"MARIA\",\n  \"lastName\": \"LOPEZ\",\n  \"dateOfBirth\": \"1992-07-22\",\n  \"comments\": \"\",\n  \"email\": \"maria@example.com\",\n  \"phone\": \"+34600000000\",\n  \"code2\": \"\",\n  \"document2Type\": \"\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/clients",
+            "description": "Creates Maria — second client for sync delta demos."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('correct client returned', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.code).to.eql(pm.collectionVariables.get('code2'));",
+                  "    pm.expect(json.name).to.eql('MARIA');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "req-0005-0000-0000-0000-000000000000",
+          "name": "1.3 Get Jose by code",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/clients/{{code1}}",
+            "description": "Simple lookup. Returns a single ClientDto. No sync delta — what a sala calls when a code is not in its local cache."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('correct client', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.code).to.eql(pm.collectionVariables.get('code1'));",
+                  "    pm.expect(json.name).to.eql('JOSE');",
+                  "    pm.expect(json.deleted).to.include('9999');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "req-0006-0000-0000-0000-000000000000",
+          "name": "1.4 Get Jose + piggyback sync",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/clients/{{code1}}?desde={{desde}}",
+            "description": "?desde= appended. Returns { client, changes } — one round-trip gets the record AND every change since the sala's last contact. changes includes Jose + Maria."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('piggyback response shape', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.client).to.be.an('object');",
+                  "    pm.expect(json.client.code).to.eql(pm.collectionVariables.get('code1'));",
+                  "    pm.expect(json.changes).to.be.an('array').and.have.length.at.least(2);",
+                  "    console.log('Piggyback changes returned:', json.changes.length);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "req-0007-0000-0000-0000-000000000000",
+          "name": "1.5 Update Jose",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"JOSE ANTONIO\",\n  \"email\": \"joseantonio@example.com\",\n  \"phone\": \"+34611222333\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/clients/{{code1}}",
+            "description": "Partial update — only sent fields change. Untouched fields (lastName, dateOfBirth, etc.) are preserved. Bumps modified timestamp."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('changed fields updated, others preserved', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.name).to.eql('JOSE ANTONIO');",
+                  "    pm.expect(json.email).to.eql('joseantonio@example.com');",
+                  "    pm.expect(json.lastName).to.eql('FERNANDEZ');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "req-0008-0000-0000-0000-000000000000",
+          "name": "1.6 Full sync",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/clients/sync?desde={{desde}}",
+            "description": "Returns every client modified since {{desde}}, including deleted ones. Used by a sala on first boot or after a long offline period. Should return Jose (updated) and Maria."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('returns all modified clients', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.be.an('array').and.have.length.at.least(2);",
+                  "    const codes = json.map(c => c.code);",
+                  "    pm.expect(codes).to.include(pm.collectionVariables.get('code1'));",
+                  "    pm.expect(codes).to.include(pm.collectionVariables.get('code2'));",
+                  "    console.log('Full sync returned', json.length, 'clients');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2 · Fingerprint lookup",
+      "id": "folder-0002-0000-0000-0000-000000000000",
+      "item": [
+        {
+          "id": "req-0009-0000-0000-0000-000000000000",
+          "name": "2.1 Lookup by huella — no fingerprint enrolled",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/clients/huella/{{code1}}",
+            "description": "Checks the fingers table for this code. No fingerprints seeded (the fingers table is populated by the biometric terminal, not this API) → 404."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 — no fingerprint enrolled', () => pm.response.to.have.status(404));",
+                  "pm.test('NOT_FOUND error code', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.error).to.eql('NOT_FOUND');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "req-0010-0000-0000-0000-000000000000",
+          "name": "2.2 Lookup by huella + piggyback — no fingerprint enrolled",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/clients/huella/{{code1}}?desde={{desde}}",
+            "description": "Fingerprint check happens before the piggyback logic, so ?desde= doesn't change the outcome — still 404."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 — fingerprint check fails before sync', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3 · Access log (Entradas)",
+      "id": "folder-0003-0000-0000-0000-000000000000",
+      "item": [
+        {
+          "id": "req-0011-0000-0000-0000-000000000000",
+          "name": "3.1 Log access — Maria (acceso: true)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{code2}}\",\n  \"tipoDocumento\": \"DNI/NIF\",\n  \"evento\": \"ENTRADA\",\n  \"tipo\": \"huella\",\n  \"modo\": \"normal\",\n  \"mrzString\": \"\",\n  \"mrzTipo\": \"\",\n  \"lastSync\": \"{{desde}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/entradas",
+            "description": "The sala already handled access. This call logs the event to control_statics and returns { acceso, client, changes }. acceso is informational. lastSync drives the piggyback delta."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('acceso true — client found and active', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.acceso).to.be.true;",
+                  "    pm.expect(json.client).to.be.an('object');",
+                  "    pm.expect(json.client.code).to.eql(pm.collectionVariables.get('code2'));",
+                  "    pm.expect(json.changes).to.be.an('array');",
+                  "    console.log('Piggyback changes:', json.changes.length);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "req-0012-0000-0000-0000-000000000000",
+          "name": "3.2 Log access — unknown code (acceso: false)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"UNKNOWN99X\",\n  \"tipoDocumento\": \"DNI/NIF\",\n  \"evento\": \"ENTRADA\",\n  \"tipo\": \"documento\",\n  \"modo\": \"normal\",\n  \"mrzString\": \"\",\n  \"mrzTipo\": \"\",\n  \"lastSync\": \"{{desde}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/entradas",
+            "description": "Unknown code — not in DB. acceso: false, client: null, no row written to control_statics. Changes still piggybacked."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('acceso false — client null', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.acceso).to.be.false;",
+                  "    pm.expect(json.client).to.be.null;",
+                  "    pm.expect(json.changes).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4 · Delete & post-delete state",
+      "id": "folder-0004-0000-0000-0000-000000000000",
+      "item": [
+        {
+          "id": "req-0013-0000-0000-0000-000000000000",
+          "name": "4.1 Delete Jose + piggyback delta",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/clients/{{code1}}?desde={{desde}}",
+            "description": "Soft-deletes Jose: sets deleted=DateTime.Now AND modified=DateTime.Now. Because modified just bumped, Jose shows up in changes automatically — the sala's cache learns about the deletion in the same response."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK with changes', () => pm.response.to.have.status(200));",
+                  "pm.test('deleted record in changes', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.changes).to.be.an('array');",
+                  "    const jose = json.changes.find(c => c.code === pm.collectionVariables.get('code1'));",
+                  "    pm.expect(jose).to.exist;",
+                  "    pm.expect(jose.deleted).to.not.include('9999');",
+                  "    console.log('Jose deleted at:', jose.deleted);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "req-0014-0000-0000-0000-000000000000",
+          "name": "4.2 Get Jose after delete — 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/clients/{{code1}}",
+            "description": "GetByCodeAsync filters WHERE deleted = 9999-sentinel, so Jose is invisible even though the row exists in the DB."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 Not Found', () => pm.response.to.have.status(404));",
+                  "pm.test('NOT_FOUND error code', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.error).to.eql('NOT_FOUND');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "req-0015-0000-0000-0000-000000000000",
+          "name": "4.3 Log access — deleted Jose (acceso: false)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{code1}}\",\n  \"tipoDocumento\": \"DNI/NIF\",\n  \"evento\": \"ENTRADA\",\n  \"tipo\": \"documento\",\n  \"modo\": \"normal\",\n  \"mrzString\": \"\",\n  \"mrzTipo\": \"\",\n  \"lastSync\": \"{{desde}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/entradas",
+            "description": "Jose's code is sent but he's deleted. DB query filters deleted==sentinel → not found → acceso: false, no log written. Changes still piggybacked."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('acceso false for deleted client', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.acceso).to.be.false;",
+                  "    pm.expect(json.client).to.be.null;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6 · Owner Auth",
+      "id": "folder-0006-0000-0000-0000-000000000000",
+      "item": [
+        {
+          "id": "req-0023-0000-0000-0000-000000000000",
+          "name": "6.1 Owner login → 200",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"admin\",\n  \"password\": \"...\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/auth/owner/login",
+            "description": "Verifies login + password against the BCrypt hash in users.password. Returns a JWT with role=owner. The test script captures it into {{ownerToken}}."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('owner token captured', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.token).to.be.a('string').and.have.length.above(20);",
+                  "    pm.collectionVariables.set('ownerToken', json.token);",
+                  "    console.log('Owner token captured.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "req-0024-0000-0000-0000-000000000000",
+          "name": "6.2 Owner login — wrong password → 401",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"admin\",\n  \"password\": \"wrongpassword\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/auth/owner/login",
+            "description": "Wrong password fails BCrypt verification → 401 INVALID_CREDENTIALS."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));",
+                  "pm.test('INVALID_CREDENTIALS', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.error).to.eql('INVALID_CREDENTIALS');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "req-0025-0000-0000-0000-000000000000",
+          "name": "6.3 Owner set-password (bootstrap) → 204",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"admin\",\n  \"newPassword\": \"...\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/auth/owner/set-password",
+            "description": "Bootstrap only — sets the BCrypt password for the owner account when users.password has no hash yet. Returns 204 No Content. Returns 409 PASSWORD_ALREADY_SET if a hash already exists."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204 No Content', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "req-0026-0000-0000-0000-000000000000",
+          "name": "6.4 Owner login — password not set yet → 409",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"admin\",\n  \"password\": \"anything\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/auth/owner/login",
+            "description": "If the owner's password column has no hash set, login returns 409 PASSWORD_NOT_SET. Call set-password first."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 Conflict', () => pm.response.to.have.status(409));",
+                  "pm.test('PASSWORD_NOT_SET', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.error).to.eql('PASSWORD_NOT_SET');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7 · Stats",
+      "id": "folder-0007-0000-0000-0000-000000000000",
+      "item": [
+        {
+          "id": "req-0027-0000-0000-0000-000000000000",
+          "name": "7.1 Entry log — paginated",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ownerToken}}" }],
+            "url": "{{baseUrl}}/api/stats/entries?from=&to=&page=1&pageSize=50",
+            "description": "Paginated entry log. from and to (ISO 8601) are required; sala is optional. pageSize is capped at 200. Returns { total, page, pageSize, items: [...] }."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('paginated shape', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.total).to.be.a('number');",
+                  "    pm.expect(json.items).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "req-0028-0000-0000-0000-000000000000",
+          "name": "7.2 Visitor summary",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ownerToken}}" }],
+            "url": "{{baseUrl}}/api/stats/visitors?from=&to=",
+            "description": "Returns one record per unique visitor with entryCount, firstSeen, lastSeen. from and to are required; sala is optional."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('array of visitors', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "req-0029-0000-0000-0000-000000000000",
+          "name": "7.3 List salas",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ownerToken}}" }],
+            "url": "{{baseUrl}}/api/stats/salas",
+            "description": "Returns the list of all registered sala names. No parameters required."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('array of sala names', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.be.an('array');",
+                  "    json.forEach(name => pm.expect(name).to.be.a('string'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5 · Error cases",
+      "id": "folder-0005-0000-0000-0000-000000000000",
+      "item": [
+        {
+          "id": "req-0016-0000-0000-0000-000000000000",
+          "name": "5.1 Wrong API key → 401",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"salaId\": \"{{salaId}}\",\n  \"apiKey\": \"wrongkey\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/auth/token",
+            "description": "Wrong raw key fails BCrypt.Verify → 401 INVALID_CREDENTIALS."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));",
+                  "pm.test('INVALID_CREDENTIALS', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.error).to.eql('INVALID_CREDENTIALS');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "req-0017-0000-0000-0000-000000000000",
+          "name": "5.2 No token on protected endpoint → 401",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/clients/{{code2}}",
+            "description": "No Authorization header on an [Authorize] endpoint. JWT middleware rejects it before the controller is reached."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 Unauthorized — no token', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "req-0018-0000-0000-0000-000000000000",
+          "name": "5.3 Duplicate create → 409",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{code2}}\",\n  \"documentType\": \"DNI/NIF\",\n  \"name\": \"MARIA DUPLICATE\",\n  \"lastName\": \"LOPEZ\",\n  \"dateOfBirth\": \"1992-07-22\",\n  \"comments\": \"\",\n  \"email\": \"\",\n  \"phone\": \"\",\n  \"code2\": \"\",\n  \"document2Type\": \"\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/clients",
+            "description": "Maria already exists. CreateAsync checks AnyAsync across ALL rows (including deleted ones) → 409 DUPLICATE_CODE."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 Conflict', () => pm.response.to.have.status(409));",
+                  "pm.test('DUPLICATE_CODE', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.error).to.eql('DUPLICATE_CODE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "req-0019-0000-0000-0000-000000000000",
+          "name": "5.4 Delete already-deleted client → 409",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/clients/{{code1}}",
+            "description": "Jose was already soft-deleted in 4.1. SoftDeleteAsync checks deleted != sentinel → 409 ALREADY_DELETED."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 Conflict', () => pm.response.to.have.status(409));",
+                  "pm.test('ALREADY_DELETED', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.error).to.eql('ALREADY_DELETED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "req-0020-0000-0000-0000-000000000000",
+          "name": "5.5 Get non-existent client → 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/clients/DOESNOTEXIST",
+            "description": "Code has never existed in the DB → 404 NOT_FOUND."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 Not Found', () => pm.response.to.have.status(404));",
+                  "pm.test('NOT_FOUND', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.error).to.eql('NOT_FOUND');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "req-0021-0000-0000-0000-000000000000",
+          "name": "5.6 Update non-existent client → 404",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"GHOST\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/clients/DOESNOTEXIST",
+            "description": "PUT on a code that doesn't exist → 404 NOT_FOUND."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 Not Found', () => pm.response.to.have.status(404));",
+                  "pm.test('NOT_FOUND', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.error).to.eql('NOT_FOUND');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "req-0022-0000-0000-0000-000000000000",
+          "name": "5.7 Sync without ?desde → 400",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/clients/sync",
+            "description": "?desde is required. Omitting it → default DateTime value → 400 INVALID_DATE."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request — desde required', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
