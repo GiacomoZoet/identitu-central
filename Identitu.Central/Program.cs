@@ -9,6 +9,14 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Dashboard", policy =>
+        policy.WithOrigins("http://localhost:5173")
+              .AllowAnyHeader()
+              .AllowAnyMethod());
+});
+
 // MySQL via Pomelo EF Core
 var connectionString = builder.Configuration.GetConnectionString("Default")!;
 builder.Services.AddDbContext<AppDbContext>(opt =>
@@ -50,9 +58,11 @@ builder.Services.AddSingleton<AuthService>();
 builder.Services.AddScoped<ClientService>();
 builder.Services.AddScoped<AccessService>();
 builder.Services.AddScoped<OwnerAuthService>();
+builder.Services.AddScoped<StatsService>();
 
 var app = builder.Build();
 
+app.UseCors("Dashboard");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
