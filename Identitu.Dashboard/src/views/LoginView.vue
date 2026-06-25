@@ -1,17 +1,39 @@
 <template>
-  <div class="login">
-    <h1>Owner Dashboard</h1>
-    <form @submit.prevent="submit">
-      <label>Login <input v-model="login" autocomplete="username" /></label>
-      <label>Password
-        <input v-model="password" type="password" autocomplete="current-password" required minlength="8" />
-      </label>
-      <p v-if="needsPassword" class="hint">
-        First login — choose a password. Submitting will set it, then log you in.
-      </p>
-      <p v-if="error" class="error">{{ error }}</p>
-      <button type="submit" :disabled="busy">{{ needsPassword ? 'Set password & sign in' : 'Sign in' }}</button>
-    </form>
+  <div class="login-wrap">
+    <div class="card login-card">
+      <div class="login-head">
+        <span class="brand-mark" aria-hidden="true">◧</span>
+        <h1>Owner sign in</h1>
+        <p class="login-sub">Access your Salas activity dashboard.</p>
+      </div>
+
+      <form @submit.prevent="submit">
+        <label class="field">
+          <span>Login</span>
+          <input class="input" v-model="login" autocomplete="username" />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input
+            class="input"
+            v-model="password"
+            type="password"
+            autocomplete="current-password"
+            required
+            minlength="8"
+          />
+        </label>
+
+        <p v-if="needsPassword" class="hint">
+          First login — choose a password. Submitting will set it, then log you in.
+        </p>
+        <p v-if="error" class="error-text">{{ error }}</p>
+
+        <button class="btn btn-primary login-btn" type="submit" :disabled="busy">
+          {{ busy ? 'Please wait…' : needsPassword ? 'Set password & sign in' : 'Sign in' }}
+        </button>
+      </form>
+    </div>
   </div>
 </template>
 
@@ -47,9 +69,29 @@ async function submit() {
 </script>
 
 <style scoped>
-.login { max-width: 320px; margin: 4rem auto; display: grid; gap: 1rem; }
-form { display: grid; gap: 0.75rem; }
-label { display: grid; gap: 0.25rem; }
-.error { color: #b00020; }
-.hint { color: #555; font-size: 0.9rem; }
+.login-wrap {
+  min-height: calc(100vh - 64px);
+  display: grid;
+  place-items: center;
+  padding: var(--space-6) var(--space-4);
+}
+.login-card {
+  width: 100%;
+  max-width: 380px;
+  padding: var(--space-6);
+  box-shadow: var(--shadow-lg);
+}
+.login-head { display: grid; gap: 0.35rem; margin-bottom: var(--space-5); }
+.brand-mark {
+  color: var(--accent);
+  font-size: 1.6rem;
+  line-height: 1;
+  margin-bottom: var(--space-2);
+}
+.login-head h1 { font-size: 1.35rem; }
+.login-sub { color: var(--text-muted); font-size: 0.9rem; }
+
+form { display: grid; gap: var(--space-4); }
+.login-btn { margin-top: var(--space-2); width: 100%; padding-top: 0.7rem; padding-bottom: 0.7rem; }
+.hint { color: var(--text-muted); font-size: 0.85rem; }
 </style>

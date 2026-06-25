@@ -1,7 +1,13 @@
 <template>
   <div class="range">
-    <label>From <input type="date" :value="from" @input="emitFrom" /></label>
-    <label>To <input type="date" :value="to" @input="emitTo" /></label>
+    <label class="field">
+      <span>From</span>
+      <input class="input" type="date" :value="from" @input="emitFrom" />
+    </label>
+    <label class="field">
+      <span>To</span>
+      <input class="input" type="date" :value="to" @input="emitTo" />
+    </label>
   </div>
 </template>
 
@@ -13,6 +19,5 @@ const emitTo = (e: Event) => emit('update:to', (e.target as HTMLInputElement).va
 </script>
 
 <style scoped>
-.range { display: flex; gap: 1rem; }
-label { display: grid; gap: 0.25rem; }
+.range { display: flex; gap: var(--space-4); }
 </style>

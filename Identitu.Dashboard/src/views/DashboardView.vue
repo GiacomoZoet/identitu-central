@@ -1,51 +1,82 @@
 <template>
-  <div class="dashboard">
-    <header>
-      <h1>Salas — Activity</h1>
-      <button @click="signOut">Sign out</button>
-    </header>
+  <div class="dash">
+    <div class="dash-head">
+      <div>
+        <h1>Activity</h1>
+        <p class="dash-sub">Access events across your Salas, {{ from }} → {{ to }}</p>
+      </div>
+    </div>
 
-    <section class="controls">
+    <section class="kpis" aria-label="Summary">
+      <article class="card kpi">
+        <span class="kpi-label">Visitors</span>
+        <span class="kpi-value tabular">{{ statVisitors.toLocaleString() }}</span>
+        <span class="kpi-foot">unique in range</span>
+      </article>
+      <article class="card kpi">
+        <span class="kpi-label">Entries</span>
+        <span class="kpi-value tabular">{{ statEntries.toLocaleString() }}</span>
+        <span class="kpi-foot">total events</span>
+      </article>
+      <article class="card kpi">
+        <span class="kpi-label">Salas</span>
+        <span class="kpi-value tabular">{{ statSalas.toLocaleString() }}</span>
+        <span class="kpi-foot">monitored rooms</span>
+      </article>
+      <article class="card kpi">
+        <span class="kpi-label">Avg / visitor</span>
+        <span class="kpi-value tabular">{{ statAvg }}</span>
+        <span class="kpi-foot">entries per person</span>
+      </article>
+    </section>
+
+    <section class="card toolbar">
       <DateRangePicker v-model:from="from" v-model:to="to" />
-      <label>Sala
-        <select v-model="sala">
-          <option value="">All</option>
+      <label class="field">
+        <span>Sala</span>
+        <select v-model="sala" class="input">
+          <option value="">All Salas</option>
           <option v-for="s in salas" :key="s" :value="s">{{ s }}</option>
         </select>
       </label>
-      <button @click="apply" :disabled="busy">Apply</button>
+      <button class="btn btn-primary apply-btn" @click="apply" :disabled="busy">
+        {{ busy ? 'Loading…' : 'Apply' }}
+      </button>
     </section>
 
-    <p v-if="error" class="error">{{ error }}</p>
+    <p v-if="error" class="error-text">{{ error }}</p>
 
-    <section>
-      <h2>Visitors ({{ visitors.length }})</h2>
-      <VisitorsTable :items="visitors" />
+    <section class="card panel">
+      <header class="panel-head">
+        <h2>Visitors</h2>
+        <span class="badge tabular">{{ statVisitors.toLocaleString() }}</span>
+      </header>
+      <VisitorsTable :items="visitors" :loading="busy" />
     </section>
 
-    <section>
-      <h2>Entries ({{ total }})</h2>
-      <EntriesTable :items="entries" />
+    <section class="card panel">
+      <header class="panel-head">
+        <h2>Entries</h2>
+        <span class="badge tabular">{{ total.toLocaleString() }}</span>
+      </header>
+      <div class="table-wrap">
+        <EntriesTable :items="entries" :loading="busy" />
+      </div>
       <div class="pager">
-        <button @click="prev" :disabled="page <= 1">Prev</button>
-        <span>Page {{ page }}</span>
-        <button @click="next" :disabled="page * pageSize >= total">Next</button>
+        <button class="btn" @click="prev" :disabled="page <= 1">Prev</button>
+        <span class="page-label">Page {{ page }} / {{ pageCount }}</span>
+        <button class="btn" @click="next" :disabled="page * pageSize >= total">Next</button>
       </div>
     </section>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, onMounted, ref } from 'vue'
 import { api } from '../api/client'
-import { useAuthStore } from '../stores/auth'
 import DateRangePicker from '../components/DateRangePicker.vue'
 import EntriesTable, { type Entry } from '../components/EntriesTable.vue'
 import VisitorsTable, { type Visitor } from '../components/VisitorsTable.vue'
-
-const auth = useAuthStore()
-const router = useRouter()
 
 const today = new Date().toISOString().slice(0, 10)
 const monthAgo = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10)
@@ -61,6 +92,14 @@ const visitors = ref<Visitor[]>([])
 const total = ref(0)
 const busy = ref(false)
 const error = ref('')
+
+const statVisitors = computed(() => visitors.value.length)
+const statEntries = computed(() => total.value)
+const statSalas = computed(() => salas.value.length)
+const statAvg = computed(() =>
+  visitors.value.length ? (total.value / visitors.value.length).toFixed(1) : '0',
+)
+const pageCount = computed(() => Math.max(1, Math.ceil(total.value / pageSize)))
 
 function rangeParams() {
   const p = new URLSearchParams({ from: `${from.value}T00:00:00`, to: `${to.value}T23:59:59` })
@@ -97,17 +136,87 @@ async function loadSalas() {
 function apply() { page.value = 1; load() }
 function next() { page.value++; load() }
 function prev() { if (page.value > 1) { page.value--; load() } }
-function signOut() { auth.logout(); router.push({ name: 'login' }) }
 
 onMounted(() => { loadSalas(); load() })
 </script>
 
 <style scoped>
-.dashboard { max-width: 960px; margin: 2rem auto; display: grid; gap: 1.5rem; }
-header { display: flex; justify-content: space-between; align-items: center; }
-.controls { display: flex; gap: 1rem; align-items: end; flex-wrap: wrap; }
-table { width: 100%; border-collapse: collapse; }
-th, td { border-bottom: 1px solid #ddd; padding: 0.4rem 0.6rem; text-align: left; }
-.pager { display: flex; gap: 0.75rem; align-items: center; margin-top: 0.5rem; }
-.error { color: #b00020; }
+.dash {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-6) var(--space-8);
+  display: grid;
+  gap: var(--space-5);
+}
+
+.dash-head h1 { font-size: 1.7rem; }
+.dash-sub {
+  margin-top: 0.25rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* KPI tiles */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+}
+.kpi {
+  display: grid;
+  gap: 0.3rem;
+  padding: var(--space-4) var(--space-5);
+  position: relative;
+  overflow: hidden;
+}
+.kpi::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--accent);
+  opacity: 0.85;
+}
+.kpi-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.kpi-value {
+  font-family: var(--font-mono);
+  font-size: 1.85rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.kpi-foot { font-size: 0.78rem; color: var(--text-faint); }
+
+/* Toolbar */
+.toolbar {
+  display: flex;
+  gap: var(--space-4);
+  align-items: end;
+  flex-wrap: wrap;
+  padding: var(--space-4) var(--space-5);
+}
+.apply-btn { margin-left: auto; }
+
+/* Panels */
+.panel { overflow: hidden; }
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border);
+}
+.panel-head h2 { font-size: 1.05rem; }
+
+@media (max-width: 760px) {
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+  .dash { padding: var(--space-5) var(--space-4) var(--space-6); }
+  .apply-btn { margin-left: 0; width: 100%; }
+}
 </style>
