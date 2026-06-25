@@ -22,127 +22,315 @@ namespace Identitu.Central.Migrations
 
             MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
 
-            modelBuilder.Entity("Identitu.Central.Models.Cambio", b =>
+            modelBuilder.Entity("Identitu.Central.Models.Client", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
 
-                    b.Property<string>("CambiadoPor")
+                    b.Property<string>("Code")
                         .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("code");
 
-                    b.Property<string>("Detalle")
-                        .HasColumnType("longtext");
-
-                    b.Property<DateTime>("FechaCambio")
-                        .HasColumnType("datetime(6)");
-
-                    b.Property<string>("NumeroDocumento")
+                    b.Property<string>("Code2")
                         .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("code_2");
 
-                    b.Property<int?>("PersonaId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("TipoCambio")
+                    b.Property<string>("Comments")
                         .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasColumnType("longtext")
+                        .HasColumnName("comments");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateOnly>("DateOfBirth")
+                        .HasColumnType("date")
+                        .HasColumnName("date_of_birth");
+
+                    b.Property<DateTime>("Deleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime(6)")
+                        .HasDefaultValue(new DateTime(9999, 12, 31, 23, 59, 59, 0, DateTimeKind.Unspecified))
+                        .HasColumnName("deleted");
+
+                    b.Property<string>("Document2Type")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("document_2_type");
+
+                    b.Property<string>("DocumentType")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("document_type");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("email");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("last_name");
+
+                    b.Property<DateTime>("Modified")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("modified");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("phone");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("FechaCambio");
+                    b.HasIndex("Code")
+                        .IsUnique();
 
-                    b.ToTable("Cambios");
+                    b.HasIndex("Code2");
+
+                    b.ToTable("clients");
                 });
 
-            modelBuilder.Entity("Identitu.Central.Models.Entrada", b =>
+            modelBuilder.Entity("Identitu.Central.Models.ControlStatic", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
 
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
 
-                    b.Property<bool>("Acceso")
-                        .HasColumnType("tinyint(1)");
-
-                    b.Property<DateTime>("FechaEntrada")
-                        .HasColumnType("datetime(6)");
-
-                    b.Property<string>("NumeroDocumento")
+                    b.Property<string>("Code")
                         .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("code");
 
-                    b.Property<string>("SalaId")
+                    b.Property<string>("Evento")
                         .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasColumnType("longtext")
+                        .HasColumnName("evento");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("fecha");
+
+                    b.Property<DateOnly>("FechaNacimiento")
+                        .HasColumnType("date")
+                        .HasColumnName("fecha_nacimiento");
+
+                    b.Property<string>("Modo")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("modo");
+
+                    b.Property<string>("MrzString")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("mrz_string");
+
+                    b.Property<string>("MrzTipo")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("mrz_tipo");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Surname")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("surname");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("tipo");
+
+                    b.Property<string>("TipoDocumento")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("tipo_documento");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Entradas");
+                    b.HasIndex("Code", "Fecha");
+
+                    b.ToTable("controlstatics");
                 });
 
-            modelBuilder.Entity("Identitu.Central.Models.Persona", b =>
+            modelBuilder.Entity("Identitu.Central.Models.Finger", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("id");
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<bool>("Activo")
-                        .HasColumnType("tinyint(1)");
+                    b.Property<byte[]>("Feature")
+                        .HasColumnType("longblob")
+                        .HasColumnName("feature");
 
-                    b.Property<DateTime>("FechaRegistro")
-                        .HasColumnType("datetime(6)");
-
-                    b.Property<string>("HuellaHash")
+                    b.Property<string>("IdCode")
                         .IsRequired()
-                        .HasColumnType("varchar(255)");
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("id_code");
+
+                    b.Property<byte[]>("Image")
+                        .HasColumnType("longblob")
+                        .HasColumnName("image");
+
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("modified_at");
+
+                    b.Property<int>("Num")
+                        .HasColumnType("int")
+                        .HasColumnName("num");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdCode", "Num")
+                        .IsUnique();
+
+                    b.ToTable("fingers");
+                });
+
+            modelBuilder.Entity("Identitu.Central.Models.FingerSp", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("EnrollQuality")
+                        .HasColumnType("int")
+                        .HasColumnName("enrollQuality");
+
+                    b.Property<string>("IdCode")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("id_code");
+
+                    b.Property<byte[]>("Image")
+                        .HasColumnType("longblob")
+                        .HasColumnName("image");
+
+                    b.Property<DateTime>("ModifiedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("modified_at");
+
+                    b.Property<int>("Num")
+                        .HasColumnType("int")
+                        .HasColumnName("num");
+
+                    b.Property<byte[]>("Template")
+                        .HasColumnType("longblob")
+                        .HasColumnName("template");
+
+                    b.Property<int>("TemplateSize")
+                        .HasColumnType("int")
+                        .HasColumnName("templateSize");
+
+                    b.Property<string>("TemplateType")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("templateType");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdCode", "Num")
+                        .IsUnique();
+
+                    b.ToTable("fingers_sp");
+                });
+
+            modelBuilder.Entity("Identitu.Central.Models.SystemUser", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("email");
+
+                    b.Property<int>("IsRememberUser")
+                        .HasColumnType("int")
+                        .HasColumnName("isRememberUser");
+
+                    b.Property<int>("IsTempPass")
+                        .HasColumnType("int")
+                        .HasColumnName("isTempPass");
+
+                    b.Property<string>("Login")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("login");
 
                     b.Property<string>("Nombre")
                         .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasColumnType("longtext")
+                        .HasColumnName("nombre");
 
-                    b.Property<string>("NumeroDocumento")
+                    b.Property<string>("Password")
                         .IsRequired()
-                        .HasColumnType("varchar(255)");
+                        .HasColumnType("longtext")
+                        .HasColumnName("password");
 
-                    b.Property<string>("SalaOrigen")
-                        .IsRequired()
-                        .HasColumnType("longtext");
+                    b.Property<string>("PasswordHash")
+                        .HasColumnType("longtext")
+                        .HasColumnName("password_hash");
 
-                    b.Property<DateTime?>("UltimoAcceso")
-                        .HasColumnType("datetime(6)");
+                    b.Property<int>("Rol")
+                        .HasColumnType("int")
+                        .HasColumnName("rol");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("HuellaHash");
-
-                    b.HasIndex("NumeroDocumento")
+                    b.HasIndex("Login")
                         .IsUnique();
 
-                    b.ToTable("Personas");
-                });
-
-            modelBuilder.Entity("Identitu.Central.Models.SalaCredential", b =>
-                {
-                    b.Property<string>("SalaId")
-                        .HasColumnType("varchar(255)");
-
-                    b.Property<bool>("Activo")
-                        .HasColumnType("tinyint(1)");
-
-                    b.Property<string>("ApiKeyHash")
-                        .IsRequired()
-                        .HasColumnType("longtext");
-
-                    b.HasKey("SalaId");
-
-                    b.ToTable("SalaCredentials");
+                    b.ToTable("users");
                 });
 #pragma warning restore 612, 618
         }
