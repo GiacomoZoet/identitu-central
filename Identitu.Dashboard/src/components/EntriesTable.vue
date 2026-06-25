@@ -2,16 +2,16 @@
   <table class="data-table">
     <thead>
       <tr>
-        <th>When</th>
-        <th>Code</th>
-        <th>Name</th>
+        <th>Fecha</th>
+        <th>DNI</th>
+        <th>Nombre</th>
         <th>Sala</th>
-        <th>Type</th>
+        <th>Tipo</th>
       </tr>
     </thead>
     <tbody>
       <tr v-for="e in items" :key="e.id">
-        <td class="muted">{{ new Date(e.fecha).toLocaleString() }}</td>
+        <td class="muted">{{ new Date(e.fecha).toLocaleString('es-ES') }}</td>
         <td class="muted">{{ e.code }}</td>
         <td>{{ e.name }} {{ e.surname }}</td>
         <td>{{ e.sala }}</td>
@@ -19,7 +19,7 @@
       </tr>
       <tr v-if="!items.length">
         <td colspan="5" class="empty-state">
-          {{ loading ? 'Loading entries…' : 'No entries for this range.' }}
+          {{ loading ? 'Cargando entradas…' : 'No hay entradas en este rango.' }}
         </td>
       </tr>
     </tbody>

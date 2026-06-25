@@ -3,17 +3,17 @@
     <div class="card login-card">
       <div class="login-head">
         <span class="brand-mark" aria-hidden="true">◧</span>
-        <h1>Owner sign in</h1>
-        <p class="login-sub">Access your Salas activity dashboard.</p>
+        <h1>Acceso del propietario</h1>
+        <p class="login-sub">Accede al panel de actividad de tus Salas.</p>
       </div>
 
       <form @submit.prevent="submit">
         <label class="field">
-          <span>Login</span>
+          <span>Usuario</span>
           <input class="input" v-model="login" autocomplete="username" />
         </label>
         <label class="field">
-          <span>Password</span>
+          <span>Contraseña</span>
           <input
             class="input"
             v-model="password"
@@ -25,12 +25,12 @@
         </label>
 
         <p v-if="needsPassword" class="hint">
-          First login — choose a password. Submitting will set it, then log you in.
+          Primer acceso — elige una contraseña. Al enviarla se establecerá y se iniciará sesión.
         </p>
         <p v-if="error" class="error-text">{{ error }}</p>
 
         <button class="btn btn-primary login-btn" type="submit" :disabled="busy">
-          {{ busy ? 'Please wait…' : needsPassword ? 'Set password & sign in' : 'Sign in' }}
+          {{ busy ? 'Espera…' : needsPassword ? 'Establecer contraseña e iniciar sesión' : 'Iniciar sesión' }}
         </button>
       </form>
     </div>
@@ -56,12 +56,12 @@ async function submit() {
   try {
     if (needsPassword.value) {
       const ok = await auth.setPassword(login.value, password.value)
-      if (!ok) { error.value = 'Could not set password.'; return }
+      if (!ok) { error.value = 'No se pudo establecer la contraseña.'; return }
     }
     const result = await auth.login(login.value, password.value)
     if (result === 'ok') { router.push({ name: 'dashboard' }); return }
     if (result === 'needs-password') { needsPassword.value = true; return }
-    error.value = 'Invalid login or password.'
+    error.value = 'Usuario o contraseña no válidos.'
   } finally {
     busy.value = false
   }

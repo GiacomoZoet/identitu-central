@@ -2,31 +2,31 @@
   <div class="dash">
     <div class="dash-head">
       <div>
-        <h1>Activity</h1>
-        <p class="dash-sub">Access events across your Salas, {{ from }} → {{ to }}</p>
+        <h1>Actividad</h1>
+        <p class="dash-sub">Eventos de acceso en tus Salas, {{ from }} → {{ to }}</p>
       </div>
     </div>
 
-    <section class="kpis" aria-label="Summary">
+    <section class="kpis" aria-label="Resumen">
       <article class="card kpi">
-        <span class="kpi-label">Visitors</span>
-        <span class="kpi-value tabular">{{ statVisitors.toLocaleString() }}</span>
-        <span class="kpi-foot">unique in range</span>
+        <span class="kpi-label">Visitantes</span>
+        <span class="kpi-value tabular">{{ fmt(statVisitors) }}</span>
+        <span class="kpi-foot">únicos en el rango</span>
       </article>
       <article class="card kpi">
-        <span class="kpi-label">Entries</span>
-        <span class="kpi-value tabular">{{ statEntries.toLocaleString() }}</span>
-        <span class="kpi-foot">total events</span>
+        <span class="kpi-label">Entradas</span>
+        <span class="kpi-value tabular">{{ fmt(statEntries) }}</span>
+        <span class="kpi-foot">eventos totales</span>
       </article>
       <article class="card kpi">
         <span class="kpi-label">Salas</span>
-        <span class="kpi-value tabular">{{ statSalas.toLocaleString() }}</span>
-        <span class="kpi-foot">monitored rooms</span>
+        <span class="kpi-value tabular">{{ fmt(statSalas) }}</span>
+        <span class="kpi-foot">salas monitorizadas</span>
       </article>
       <article class="card kpi">
-        <span class="kpi-label">Avg / visitor</span>
+        <span class="kpi-label">Media / visitante</span>
         <span class="kpi-value tabular">{{ statAvg }}</span>
-        <span class="kpi-foot">entries per person</span>
+        <span class="kpi-foot">entradas por persona</span>
       </article>
     </section>
 
@@ -35,12 +35,12 @@
       <label class="field">
         <span>Sala</span>
         <select v-model="sala" class="input">
-          <option value="">All Salas</option>
+          <option value="">Todas las salas</option>
           <option v-for="s in salas" :key="s" :value="s">{{ s }}</option>
         </select>
       </label>
       <button class="btn btn-primary apply-btn" @click="apply" :disabled="busy">
-        {{ busy ? 'Loading…' : 'Apply' }}
+        {{ busy ? 'Cargando…' : 'Aplicar' }}
       </button>
     </section>
 
@@ -48,24 +48,24 @@
 
     <section class="card panel">
       <header class="panel-head">
-        <h2>Visitors</h2>
-        <span class="badge tabular">{{ statVisitors.toLocaleString() }}</span>
+        <h2>Visitantes</h2>
+        <span class="badge tabular">{{ fmt(statVisitors) }}</span>
       </header>
       <VisitorsTable :items="visitors" :loading="busy" />
     </section>
 
     <section class="card panel">
       <header class="panel-head">
-        <h2>Entries</h2>
-        <span class="badge tabular">{{ total.toLocaleString() }}</span>
+        <h2>Entradas</h2>
+        <span class="badge tabular">{{ fmt(total) }}</span>
       </header>
       <div class="table-wrap">
         <EntriesTable :items="entries" :loading="busy" />
       </div>
       <div class="pager">
-        <button class="btn" @click="prev" :disabled="page <= 1">Prev</button>
-        <span class="page-label">Page {{ page }} / {{ pageCount }}</span>
-        <button class="btn" @click="next" :disabled="page * pageSize >= total">Next</button>
+        <button class="btn" @click="prev" :disabled="page <= 1">Anterior</button>
+        <span class="page-label">Página {{ page }} / {{ pageCount }}</span>
+        <button class="btn" @click="next" :disabled="page * pageSize >= total">Siguiente</button>
       </div>
     </section>
   </div>
@@ -101,6 +101,8 @@ const statAvg = computed(() =>
 )
 const pageCount = computed(() => Math.max(1, Math.ceil(total.value / pageSize)))
 
+const fmt = (n: number) => n.toLocaleString('es-ES')
+
 function rangeParams() {
   const p = new URLSearchParams({ from: `${from.value}T00:00:00`, to: `${to.value}T23:59:59` })
   if (sala.value) p.set('sala', sala.value)
@@ -118,7 +120,7 @@ async function load() {
       api(`/api/stats/entries?${ep}`),
       api(`/api/stats/visitors?${rangeParams()}`),
     ])
-    if (!eRes.ok || !vRes.ok) { error.value = 'Failed to load stats.'; return }
+    if (!eRes.ok || !vRes.ok) { error.value = 'No se pudieron cargar las estadísticas.'; return }
     const ePage = await eRes.json()
     entries.value = ePage.items
     total.value = ePage.total

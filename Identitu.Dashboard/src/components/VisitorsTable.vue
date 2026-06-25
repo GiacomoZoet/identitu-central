@@ -4,11 +4,11 @@
       <table class="data-table">
         <thead>
           <tr>
-            <th>Code</th>
-            <th>Name</th>
-            <th class="num">Entries</th>
-            <th>First seen</th>
-            <th>Last seen</th>
+            <th>DNI</th>
+            <th>Nombre</th>
+            <th class="num">Entradas</th>
+            <th>Primera visita</th>
+            <th>Última visita</th>
           </tr>
         </thead>
         <tbody>
@@ -16,12 +16,12 @@
             <td class="muted">{{ v.code }}</td>
             <td>{{ v.name }} {{ v.surname }}</td>
             <td class="num">{{ v.entryCount }}</td>
-            <td class="muted">{{ new Date(v.firstSeen).toLocaleString() }}</td>
-            <td class="muted">{{ new Date(v.lastSeen).toLocaleString() }}</td>
+            <td class="muted">{{ new Date(v.firstSeen).toLocaleString('es-ES') }}</td>
+            <td class="muted">{{ new Date(v.lastSeen).toLocaleString('es-ES') }}</td>
           </tr>
           <tr v-if="!items.length">
             <td colspan="5" class="empty-state">
-              {{ loading ? 'Loading visitors…' : 'No visitors for this range.' }}
+              {{ loading ? 'Cargando visitantes…' : 'No hay visitantes en este rango.' }}
             </td>
           </tr>
         </tbody>
@@ -29,12 +29,12 @@
     </div>
 
     <div v-if="pageCount > 1" class="pager">
-      <button class="btn" @click="prev" :disabled="page <= 1">Prev</button>
+      <button class="btn" @click="prev" :disabled="page <= 1">Anterior</button>
       <span class="page-label">
-        {{ rangeStart.toLocaleString() }}–{{ rangeEnd.toLocaleString() }}
-        of {{ items.length.toLocaleString() }}
+        {{ rangeStart.toLocaleString('es-ES') }}–{{ rangeEnd.toLocaleString('es-ES') }}
+        de {{ items.length.toLocaleString('es-ES') }}
       </span>
-      <button class="btn" @click="next" :disabled="page >= pageCount">Next</button>
+      <button class="btn" @click="next" :disabled="page >= pageCount">Siguiente</button>
     </div>
   </div>
 </template>

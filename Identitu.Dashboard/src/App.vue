@@ -2,7 +2,7 @@
   <AppHeader>
     <template #actions>
       <button v-if="auth.token" class="btn btn-ghost sign-out" type="button" @click="signOut">
-        Sign out
+        Cerrar sesión
       </button>
     </template>
   </AppHeader>

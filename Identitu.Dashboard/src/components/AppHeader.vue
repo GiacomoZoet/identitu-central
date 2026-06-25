@@ -3,7 +3,7 @@
     <div class="brand">
       <span class="brand-mark" aria-hidden="true">◧</span>
       <span class="brand-name">Identitu</span>
-      <span class="brand-sub">Access</span>
+      <span class="brand-sub">Acceso</span>
     </div>
 
     <div class="actions">
@@ -11,8 +11,8 @@
       <button
         class="btn btn-icon theme-toggle"
         type="button"
-        :aria-label="theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
-        :title="theme === 'dark' ? 'Light mode' : 'Dark mode'"
+        :aria-label="theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+        :title="theme === 'dark' ? 'Modo claro' : 'Modo oscuro'"
         @click="toggle"
       >
         <svg v-if="theme === 'dark'" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

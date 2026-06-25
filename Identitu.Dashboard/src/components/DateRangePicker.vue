@@ -1,11 +1,11 @@
 <template>
   <div class="range">
     <label class="field">
-      <span>From</span>
+      <span>Desde</span>
       <input class="input" type="date" :value="from" @input="emitFrom" />
     </label>
     <label class="field">
-      <span>To</span>
+      <span>Hasta</span>
       <input class="input" type="date" :value="to" @input="emitTo" />
     </label>
   </div>

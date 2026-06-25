@@ -18,7 +18,7 @@ describe('VisitorsTable', () => {
     const wrapper = mount(VisitorsTable, { props: { items: makeVisitors(3000) } })
     expect(wrapper.findAll('tbody tr')).toHaveLength(100)
     expect(wrapper.text()).toContain('1–100')
-    expect(wrapper.text()).toContain('of 3,000')
+    expect(wrapper.text()).toContain('de 3000')
   })
 
   it('advances to the next 100-row slice', async () => {
