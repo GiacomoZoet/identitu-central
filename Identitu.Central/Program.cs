@@ -35,6 +35,11 @@ if (string.IsNullOrWhiteSpace(jwtSecret) || jwtSecret.Length < 32)
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
+        // Keep claim names exactly as issued (e.g. "role", "sub"); otherwise the
+        // legacy inbound map rewrites "role" to a long URI and the Owner policy's
+        // RequireClaim("role", ...) never matches (→ 403 on a valid token).
+        options.MapInboundClaims = false;
+
         var jwtSection = builder.Configuration.GetSection("Jwt");
         options.TokenValidationParameters = new TokenValidationParameters
         {
