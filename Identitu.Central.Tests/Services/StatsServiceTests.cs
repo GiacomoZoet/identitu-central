@@ -263,4 +263,37 @@ public class StatsServiceTests
         Assert.Equal("LUIS", profile!.Name);
         Assert.Equal("RUIZ TAYLOR", profile.Surname);
     }
+
+    [Fact]
+    public async Task GetEntriesByCode_FiltersByCodeOnlyAndOrdersNewestFirst()
+    {
+        using var ctx = CreateContext();
+        ctx.ControlStatics.AddRange(
+            Entry("a", new DateTime(2026, 1, 1), "Sala1"),
+            Entry("b", new DateTime(2026, 1, 2), "Sala1"),
+            Entry("a", new DateTime(2026, 1, 3), "Sala2"));
+        await ctx.SaveChangesAsync();
+
+        var page = await new StatsService(ctx).GetEntriesByCodeAsync("a", 1, 50);
+
+        Assert.Equal(2, page.Total);
+        Assert.Equal(2, page.Items.Count);
+        Assert.Equal("Sala2", page.Items[0].Sala); // newest first
+        Assert.Equal("Sala1", page.Items[1].Sala);
+    }
+
+    [Fact]
+    public async Task GetEntriesByCode_Paginates()
+    {
+        using var ctx = CreateContext();
+        for (int i = 0; i < 5; i++)
+            ctx.ControlStatics.Add(Entry("a", new DateTime(2026, 1, 1).AddMinutes(i), "Sala1"));
+        await ctx.SaveChangesAsync();
+
+        var page2 = await new StatsService(ctx).GetEntriesByCodeAsync("a", 2, 2);
+
+        Assert.Equal(5, page2.Total);
+        Assert.Equal(2, page2.Page);
+        Assert.Equal(2, page2.Items.Count);
+    }
 }

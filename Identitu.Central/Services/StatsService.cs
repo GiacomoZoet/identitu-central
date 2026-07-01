@@ -126,6 +126,32 @@ public class StatsService
         };
     }
 
+    public async Task<EntriesPage> GetEntriesByCodeAsync(string code, int page, int pageSize)
+    {
+        var query = _db.ControlStatics.Where(c => c.Code == code);
+
+        var total = await query.CountAsync();
+
+        var items = await query
+            .OrderByDescending(c => c.Fecha)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(c => new EntryDto
+            {
+                Id = c.Id,
+                Fecha = c.Fecha,
+                Code = c.Code,
+                Name = c.Name,
+                Surname = c.Surname,
+                Sala = c.Evento,
+                TipoDocumento = c.TipoDocumento,
+                Tipo = c.Tipo
+            })
+            .ToListAsync();
+
+        return new EntriesPage { Total = total, Page = page, PageSize = pageSize, Items = items };
+    }
+
     public async Task<List<string>> GetSalasAsync() =>
         await _db.ControlStatics
             .Select(c => c.Evento)
