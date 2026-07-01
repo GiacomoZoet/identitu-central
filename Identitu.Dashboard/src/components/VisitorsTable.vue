@@ -14,7 +14,11 @@
         <tbody>
           <tr v-for="v in pageItems" :key="v.code">
             <td class="muted">{{ v.code }}</td>
-            <td>{{ v.name }} {{ v.surname }}</td>
+            <td>
+              <RouterLink :to="{ name: 'visitor-profile', params: { code: v.code } }" class="name-link">
+                {{ v.name }} {{ v.surname }}
+              </RouterLink>
+            </td>
             <td class="num">{{ v.entryCount }}</td>
             <td class="muted">{{ new Date(v.firstSeen).toLocaleString('es-ES') }}</td>
             <td class="muted">{{ new Date(v.lastSeen).toLocaleString('es-ES') }}</td>

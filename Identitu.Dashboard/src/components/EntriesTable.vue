@@ -13,7 +13,11 @@
       <tr v-for="e in items" :key="e.id">
         <td class="muted">{{ new Date(e.fecha).toLocaleString('es-ES') }}</td>
         <td class="muted">{{ e.code }}</td>
-        <td>{{ e.name }} {{ e.surname }}</td>
+        <td>
+          <RouterLink :to="{ name: 'visitor-profile', params: { code: e.code } }" class="name-link">
+            {{ e.name }} {{ e.surname }}
+          </RouterLink>
+        </td>
         <td>{{ e.sala }}</td>
         <td><span class="badge">{{ e.tipo }}</span></td>
       </tr>
