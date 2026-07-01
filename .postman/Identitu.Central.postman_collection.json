@@ -695,6 +695,61 @@
               }
             }
           ]
+        },
+        {
+          "id": "req-0030-0000-0000-0000-000000000000",
+          "name": "7.4 Visitor profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ownerToken}}" }],
+            "url": "{{baseUrl}}/api/stats/visitors/{{code1}}",
+            "description": "Visitor profile: identity, all-time totals, and per-sala entry counts. 404 if the code has no entries."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 or 404', () => pm.expect([200, 404]).to.include(pm.response.code));",
+                  "if (pm.response.code === 200) {",
+                  "    pm.test('profile shape', () => {",
+                  "        const json = pm.response.json();",
+                  "        pm.expect(json.code).to.be.a('string');",
+                  "        pm.expect(json.totalEntries).to.be.a('number');",
+                  "        pm.expect(json.bySala).to.be.an('array');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "req-0031-0000-0000-0000-000000000000",
+          "name": "7.5 Visitor entries — paginated",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ownerToken}}" }],
+            "url": "{{baseUrl}}/api/stats/visitors/{{code1}}/entries?page=1&pageSize=50",
+            "description": "Paginated, all-time, newest-first entry history for one visitor. Same shape as GET /api/stats/entries."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('paginated shape', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.total).to.be.a('number');",
+                  "    pm.expect(json.items).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     },

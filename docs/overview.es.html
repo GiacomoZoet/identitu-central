@@ -761,6 +761,16 @@ UPDATE SalaCredentials SET ApiKeyHash = <span class="str">'$2a$11$...tu-nuevo-ha
           <td><code>/api/stats/salas</code></td>
           <td>Lista de todos los nombres de sala registrados</td>
         </tr>
+        <tr>
+          <td><span class="tag tag-get">GET</span></td>
+          <td><code>/api/stats/visitors/{code}</code></td>
+          <td>Perfil del visitante: identidad, totales históricos, desglose por sala; 404 <code>NOT_FOUND</code> si no hay entradas para ese código</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-get">GET</span></td>
+          <td><code>/api/stats/visitors/{code}/entries?page=1&amp;pageSize=50</code></td>
+          <td>Historial de entradas de un visitante, paginado, histórico completo, más reciente primero</td>
+        </tr>
       </tbody>
     </table>
 

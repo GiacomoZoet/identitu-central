@@ -1321,7 +1321,7 @@ GET /api/clients/TEST001A</pre>
   </div>
 
   <div class="note">
-    All three endpoints require <code>Authorization: Bearer &lt;owner-token&gt;</code> — the token returned by <code>/api/auth/owner/login</code>. A sala token will be rejected.
+    All five endpoints require <code>Authorization: Bearer &lt;owner-token&gt;</code> — the token returned by <code>/api/auth/owner/login</code>. A sala token will be rejected.
   </div>
 
   <!-- 7.1 -->
@@ -1452,6 +1452,86 @@ GET /api/clients/TEST001A</pre>
   <span class="str">"Sala1"</span>,
   <span class="str">"Sala2"</span>
 ]</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7.5 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">7.5 Visitor profile</span>
+      <span class="req-url">/api/stats/visitors/{code}</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Returns one visitor's identity, all-time entry total, first/last seen, and a count of entries per sala. Identity fields come from the registered <code>Client</code> record when one exists for this code, otherwise they fall back to the most common name/surname spelling seen in the entry log. Returns 404 if the code has no entries at all.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request</div>
+          <pre>GET /api/stats/visitors/TEST002B</pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 200</div>
+          <pre>{
+  <span class="key">"code"</span>: <span class="str">"TEST002B"</span>,
+  <span class="key">"name"</span>: <span class="str">"MARIA"</span>,
+  <span class="key">"surname"</span>: <span class="str">"LOPEZ"</span>,
+  <span class="key">"documentType"</span>: <span class="str">"DNI/NIF"</span>,
+  <span class="key">"dateOfBirth"</span>: <span class="str">"1990-05-20"</span>,
+  <span class="key">"email"</span>: <span class="str">""</span>,
+  <span class="key">"phone"</span>: <span class="str">""</span>,
+  <span class="key">"totalEntries"</span>: <span class="num">7</span>,
+  <span class="key">"firstSeen"</span>: <span class="str">"2026-01-10T..."</span>,
+  <span class="key">"lastSeen"</span>: <span class="str">"2026-06-15T..."</span>,
+  <span class="key">"bySala"</span>: [
+    { <span class="key">"sala"</span>: <span class="str">"Sala1"</span>, <span class="key">"count"</span>: <span class="num">5</span> },
+    { <span class="key">"sala"</span>: <span class="str">"Sala2"</span>, <span class="key">"count"</span>: <span class="num">2</span> }
+  ]
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7.6 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">7.6 Visitor entry history — paginated</span>
+      <span class="req-url">/api/stats/visitors/{code}/entries?page=1&amp;pageSize=50</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Paginated, all-time entry history for one visitor, newest first. Same paginated shape and 200-row <code>pageSize</code> cap as <code>/api/stats/entries</code>.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Request</div>
+          <pre>GET /api/stats/visitors/TEST002B/entries
+  ?page=1
+  &amp;pageSize=50</pre>
+        </div>
+        <div>
+          <div class="rr-label">Response 200</div>
+          <pre>{
+  <span class="key">"total"</span>: <span class="num">7</span>,
+  <span class="key">"page"</span>: <span class="num">1</span>,
+  <span class="key">"pageSize"</span>: <span class="num">50</span>,
+  <span class="key">"items"</span>: [
+    {
+      <span class="key">"id"</span>: <span class="num">123</span>,
+      <span class="key">"fecha"</span>: <span class="str">"2026-06-15T18:42:03"</span>,
+      <span class="key">"code"</span>: <span class="str">"TEST002B"</span>,
+      <span class="key">"name"</span>: <span class="str">"MARIA"</span>,
+      <span class="key">"surname"</span>: <span class="str">"LOPEZ"</span>,
+      <span class="key">"sala"</span>: <span class="str">"Sala1"</span>,
+      <span class="key">"tipoDocumento"</span>: <span class="str">"DNI/NIF"</span>,
+      <span class="key">"tipo"</span>: <span class="str">"HUELLA"</span>
+    },
+    ...
+  ]
+}</pre>
         </div>
       </div>
     </div>

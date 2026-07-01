@@ -115,6 +115,13 @@ GET /api/stats/visitors?from=<ISO>&to=<ISO>&sala=<id>
 
 GET /api/stats/salas
 → [ "Sala1", "Sala2" ]
+
+GET /api/stats/visitors/<code>
+→ { "code","name","surname","documentType","dateOfBirth","email","phone","totalEntries","firstSeen","lastSeen","bySala": [ { "sala","count" } ] }
+→ 404 { "error": "NOT_FOUND", ... }   # no entries at all for this code
+
+GET /api/stats/visitors/<code>/entries?page=1&pageSize=50
+→ { "total": N, "page": 1, "pageSize": 50, "items": [ ... ] }   # same item shape as /api/stats/entries, all-time, newest first
 ```
 
 Requires an owner JWT (`role=owner`) obtained from `POST /api/auth/owner/login`.

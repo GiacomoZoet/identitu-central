@@ -1317,7 +1317,7 @@ GET /api/clients/TEST001A</pre>
   </div>
 
   <div class="note">
-    Los tres endpoints requieren <code>Authorization: Bearer &lt;token-propietario&gt;</code> — el token devuelto por <code>/api/auth/owner/login</code>. Un token de sala será rechazado.
+    Los cinco endpoints requieren <code>Authorization: Bearer &lt;token-propietario&gt;</code> — el token devuelto por <code>/api/auth/owner/login</code>. Un token de sala será rechazado.
   </div>
 
   <!-- 7.1 -->
@@ -1448,6 +1448,86 @@ GET /api/clients/TEST001A</pre>
   <span class="str">"Sala1"</span>,
   <span class="str">"Sala2"</span>
 ]</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7.5 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">7.5 Perfil de visitante</span>
+      <span class="req-url">/api/stats/visitors/{code}</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Devuelve la identidad de un visitante, el total histórico de entradas, primera/última visita, y el conteo de entradas por sala. Los campos de identidad provienen del registro <code>Client</code> si existe para ese código; si no, se usa la grafía de nombre/apellido más frecuente vista en el log de entradas. Devuelve 404 si el código no tiene ninguna entrada.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Petición</div>
+          <pre>GET /api/stats/visitors/TEST002B</pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 200</div>
+          <pre>{
+  <span class="key">"code"</span>: <span class="str">"TEST002B"</span>,
+  <span class="key">"name"</span>: <span class="str">"MARIA"</span>,
+  <span class="key">"surname"</span>: <span class="str">"LOPEZ"</span>,
+  <span class="key">"documentType"</span>: <span class="str">"DNI/NIF"</span>,
+  <span class="key">"dateOfBirth"</span>: <span class="str">"1990-05-20"</span>,
+  <span class="key">"email"</span>: <span class="str">""</span>,
+  <span class="key">"phone"</span>: <span class="str">""</span>,
+  <span class="key">"totalEntries"</span>: <span class="num">7</span>,
+  <span class="key">"firstSeen"</span>: <span class="str">"2026-01-10T..."</span>,
+  <span class="key">"lastSeen"</span>: <span class="str">"2026-06-15T..."</span>,
+  <span class="key">"bySala"</span>: [
+    { <span class="key">"sala"</span>: <span class="str">"Sala1"</span>, <span class="key">"count"</span>: <span class="num">5</span> },
+    { <span class="key">"sala"</span>: <span class="str">"Sala2"</span>, <span class="key">"count"</span>: <span class="num">2</span> }
+  ]
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7.6 -->
+  <div class="req">
+    <div class="req-header">
+      <span class="method GET">GET</span>
+      <span class="req-title">7.6 Historial de entradas del visitante — paginado</span>
+      <span class="req-url">/api/stats/visitors/{code}/entries?page=1&amp;pageSize=50</span>
+      <span class="status s200">200</span>
+    </div>
+    <div class="req-body">
+      <p class="desc">Historial de entradas de un visitante, paginado, histórico completo, más reciente primero. Misma forma paginada y límite de <code>pageSize</code> de 200 que <code>/api/stats/entries</code>.</p>
+      <div class="rr">
+        <div>
+          <div class="rr-label">Petición</div>
+          <pre>GET /api/stats/visitors/TEST002B/entries
+  ?page=1
+  &amp;pageSize=50</pre>
+        </div>
+        <div>
+          <div class="rr-label">Respuesta 200</div>
+          <pre>{
+  <span class="key">"total"</span>: <span class="num">7</span>,
+  <span class="key">"page"</span>: <span class="num">1</span>,
+  <span class="key">"pageSize"</span>: <span class="num">50</span>,
+  <span class="key">"items"</span>: [
+    {
+      <span class="key">"id"</span>: <span class="num">123</span>,
+      <span class="key">"fecha"</span>: <span class="str">"2026-06-15T18:42:03"</span>,
+      <span class="key">"code"</span>: <span class="str">"TEST002B"</span>,
+      <span class="key">"name"</span>: <span class="str">"MARIA"</span>,
+      <span class="key">"surname"</span>: <span class="str">"LOPEZ"</span>,
+      <span class="key">"sala"</span>: <span class="str">"Sala1"</span>,
+      <span class="key">"tipoDocumento"</span>: <span class="str">"DNI/NIF"</span>,
+      <span class="key">"tipo"</span>: <span class="str">"HUELLA"</span>
+    },
+    ...
+  ]
+}</pre>
         </div>
       </div>
     </div>
