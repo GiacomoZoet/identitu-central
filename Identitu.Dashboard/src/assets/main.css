@@ -202,6 +202,62 @@ button { font-family: inherit; }
   box-shadow: var(--shadow-sm);
 }
 
+/* ---------- Panel (shared) ---------- */
+.panel { overflow: hidden; }
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border);
+}
+.panel-head h2 { font-size: 1.05rem; }
+
+/* ---------- KPI tiles (shared) ---------- */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+}
+.kpi {
+  display: grid;
+  gap: 0.3rem;
+  padding: var(--space-4) var(--space-5);
+  position: relative;
+  overflow: hidden;
+}
+.kpi::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--accent);
+  opacity: 0.85;
+}
+.kpi-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.kpi-value {
+  font-family: var(--font-mono);
+  font-size: 1.85rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.kpi-foot { font-size: 0.78rem; color: var(--text-faint); }
+
+@media (max-width: 760px) {
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ---------- Name link (shared) ---------- */
+.name-link { color: var(--accent); text-decoration: none; }
+.name-link:hover { text-decoration: underline; }
+
 /* ---------- Tables (shared by Entries & Visitors) ---------- */
 .table-wrap {
   overflow: auto;

@@ -50,6 +50,13 @@
       <header class="panel-head">
         <h2>Visitantes</h2>
         <span class="badge tabular">{{ fmt(statVisitors) }}</span>
+        <input
+          v-model="q"
+          type="search"
+          class="search-input input"
+          placeholder="Buscar por nombre o DNI…"
+          aria-label="Buscar visitantes por nombre o DNI"
+        />
       </header>
       <VisitorsTable :items="visitors" :loading="busy" />
     </section>
@@ -72,7 +79,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { api } from '../api/client'
 import DateRangePicker from '../components/DateRangePicker.vue'
 import EntriesTable, { type Entry } from '../components/EntriesTable.vue'
@@ -83,6 +90,7 @@ const monthAgo = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10)
 const from = ref(monthAgo)
 const to = ref(today)
 const sala = ref('')
+const q = ref('')
 const page = ref(1)
 const pageSize = 50
 
@@ -114,26 +122,32 @@ function rangeParams() {
   return p
 }
 
-async function load() {
+async function loadEntries() {
+  const ep = rangeParams()
+  ep.set('page', String(page.value))
+  ep.set('pageSize', String(pageSize))
+  const res = await api(`/api/stats/entries?${ep}`)
+  if (!res.ok) { error.value = 'No se pudieron cargar las estadísticas.'; return }
+  const ePage = await res.json()
+  entries.value = ePage.items
+  total.value = ePage.total
+}
+
+async function loadVisitors() {
+  const vp = rangeParams()
+  if (q.value.trim()) vp.set('q', q.value.trim())
+  const res = await api(`/api/stats/visitors?${vp}`)
+  if (!res.ok) { error.value = 'No se pudieron cargar las estadísticas.'; return }
+  visitors.value = await res.json()
+}
+
+async function run(work: () => Promise<void>) {
   busy.value = true
   error.value = ''
-  try {
-    const ep = rangeParams()
-    ep.set('page', String(page.value))
-    ep.set('pageSize', String(pageSize))
-    const [eRes, vRes] = await Promise.all([
-      api(`/api/stats/entries?${ep}`),
-      api(`/api/stats/visitors?${rangeParams()}`),
-    ])
-    if (!eRes.ok || !vRes.ok) { error.value = 'No se pudieron cargar las estadísticas.'; return }
-    const ePage = await eRes.json()
-    entries.value = ePage.items
-    total.value = ePage.total
-    visitors.value = await vRes.json()
-  } finally {
-    busy.value = false
-  }
+  try { await work() } finally { busy.value = false }
 }
+
+const load = () => run(() => Promise.all([loadEntries(), loadVisitors()]).then(() => {}))
 
 async function loadSalas() {
   const res = await api('/api/stats/salas')
@@ -141,8 +155,15 @@ async function loadSalas() {
 }
 
 function apply() { page.value = 1; load() }
-function next() { page.value++; load() }
-function prev() { if (page.value > 1) { page.value--; load() } }
+function next() { page.value++; run(loadEntries) }
+function prev() { if (page.value > 1) { page.value--; run(loadEntries) } }
+
+// Debounced visitor search — re-queries visitors only, leaving entries untouched.
+let searchTimer: ReturnType<typeof setTimeout> | undefined
+watch(q, () => {
+  if (searchTimer) clearTimeout(searchTimer)
+  searchTimer = setTimeout(() => run(loadVisitors), 300)
+})
 
 onMounted(() => { loadSalas(); load() })
 </script>
@@ -163,43 +184,6 @@ onMounted(() => { loadSalas(); load() })
   font-size: 0.9rem;
 }
 
-/* KPI tiles */
-.kpis {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-4);
-}
-.kpi {
-  display: grid;
-  gap: 0.3rem;
-  padding: var(--space-4) var(--space-5);
-  position: relative;
-  overflow: hidden;
-}
-.kpi::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 3px;
-  background: var(--accent);
-  opacity: 0.85;
-}
-.kpi-label {
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-.kpi-value {
-  font-family: var(--font-mono);
-  font-size: 1.85rem;
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-}
-.kpi-foot { font-size: 0.78rem; color: var(--text-faint); }
-
 /* Toolbar */
 .toolbar {
   display: flex;
@@ -210,19 +194,12 @@ onMounted(() => { loadSalas(); load() })
 }
 .apply-btn { margin-left: auto; }
 
-/* Panels */
-.panel { overflow: hidden; }
-.panel-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-5);
-  border-bottom: 1px solid var(--border);
+.search-input {
+  margin-left: auto;
+  width: min(280px, 60%);
 }
-.panel-head h2 { font-size: 1.05rem; }
 
 @media (max-width: 760px) {
-  .kpis { grid-template-columns: repeat(2, 1fr); }
   .dash { padding: var(--space-5) var(--space-4) var(--space-6); }
   .apply-btn { margin-left: 0; width: 100%; }
 }
