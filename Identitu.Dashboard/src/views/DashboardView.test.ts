@@ -1,4 +1,5 @@
 import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import DashboardView from './DashboardView.vue'
 
@@ -25,6 +26,7 @@ const entryCalls = () =>
 
 describe('DashboardView visitor search', () => {
   beforeEach(() => {
+    setActivePinia(createPinia())
     apiMock.mockReset()
     stubApi()
   })
@@ -66,5 +68,34 @@ describe('DashboardView visitor search', () => {
     expect(vc).toHaveLength(1)
     expect(vc[0]).not.toContain('q=')
     vi.useRealTimers()
+  })
+})
+
+describe('DashboardView filter persistence', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    apiMock.mockReset()
+    stubApi()
+  })
+
+  it('remembers the date range and sala across an unmount/remount (e.g. navigating to a profile and back)', async () => {
+    const wrapper1 = mount(DashboardView, { global: { stubs: { RouterLink: RouterLinkStub } } })
+    await flushPromises()
+
+    const dateInputs = wrapper1.findAll('input[type="date"]')
+    await dateInputs[0].setValue('2026-02-01')
+    await dateInputs[1].setValue('2026-02-15')
+    await wrapper1.find('select').setValue('Sala1')
+    wrapper1.unmount()
+
+    // Same active Pinia instance persists across the unmount, exactly like a real
+    // route navigation away from and back to the dashboard.
+    const wrapper2 = mount(DashboardView, { global: { stubs: { RouterLink: RouterLinkStub } } })
+    await flushPromises()
+
+    const dateInputs2 = wrapper2.findAll('input[type="date"]')
+    expect((dateInputs2[0].element as HTMLInputElement).value).toBe('2026-02-01')
+    expect((dateInputs2[1].element as HTMLInputElement).value).toBe('2026-02-15')
+    expect((wrapper2.find('select').element as HTMLSelectElement).value).toBe('Sala1')
   })
 })

@@ -79,19 +79,17 @@
 </template>
 
 <script setup lang="ts">
+import { storeToRefs } from 'pinia'
 import { computed, onMounted, ref, watch } from 'vue'
 import { api } from '../api/client'
 import DateRangePicker from '../components/DateRangePicker.vue'
 import EntriesTable, { type Entry } from '../components/EntriesTable.vue'
 import VisitorsTable, { type Visitor } from '../components/VisitorsTable.vue'
+import { useDashboardFiltersStore } from '../stores/dashboardFilters'
 
-const today = new Date().toISOString().slice(0, 10)
-const monthAgo = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10)
-const from = ref(monthAgo)
-const to = ref(today)
-const sala = ref('')
-const q = ref('')
-const page = ref(1)
+// Filter selections live in a store (not local refs) so they survive
+// navigating away to a visitor profile and back.
+const { from, to, sala, q, page } = storeToRefs(useDashboardFiltersStore())
 const pageSize = 50
 
 const salas = ref<string[]>([])
