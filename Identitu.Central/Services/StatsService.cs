@@ -112,6 +112,7 @@ public class StatsService
             .GroupBy(r => r.Evento)
             .Select(g => new SalaCountDto { Sala = g.Key, Count = g.Count() })
             .OrderByDescending(s => s.Count)
+            .ThenBy(s => s.Sala, StringComparer.Ordinal)
             .ToList();
 
         return new VisitorProfileDto
@@ -167,7 +168,7 @@ public class StatsService
         IEnumerable<(string? Name, string? Surname, int Count)> variants) =>
         variants
             .OrderByDescending(v => v.Count)
-            .ThenByDescending(v => (v.Name + v.Surname)?.Length ?? 0)
+            .ThenByDescending(v => (v.Name + v.Surname).Length)
             .ThenBy(v => v.Name, StringComparer.Ordinal)
             .Select(v => (v.Name, v.Surname))
             .First();

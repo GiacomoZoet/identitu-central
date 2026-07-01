@@ -237,6 +237,22 @@ public class StatsServiceTests
     }
 
     [Fact]
+    public async Task GetVisitorProfile_BySala_TiedCountsBreakAlphabetically()
+    {
+        using var ctx = CreateContext();
+        ctx.ControlStatics.AddRange(
+            Entry("a", new DateTime(2026, 1, 1), "Zeta"),
+            Entry("a", new DateTime(2026, 1, 2), "Alpha"));
+        await ctx.SaveChangesAsync();
+
+        var profile = await new StatsService(ctx).GetVisitorProfileAsync("a");
+
+        Assert.Equal(2, profile!.BySala.Count);
+        Assert.Equal("Alpha", profile.BySala[0].Sala); // tied at count=1, alphabetical wins
+        Assert.Equal("Zeta", profile.BySala[1].Sala);
+    }
+
+    [Fact]
     public async Task GetVisitorProfile_UnknownCode_ReturnsNull()
     {
         using var ctx = CreateContext();
