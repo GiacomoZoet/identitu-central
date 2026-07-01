@@ -12,8 +12,13 @@ public class StatsController : ControllerBase
 {
     private const int MaxPageSize = 200;
     private readonly StatsService _stats;
+    private readonly ClientService _clients;
 
-    public StatsController(StatsService stats) => _stats = stats;
+    public StatsController(StatsService stats, ClientService clients)
+    {
+        _stats = stats;
+        _clients = clients;
+    }
 
     // GET /api/stats/entries?from=&to=&sala=&page=&pageSize=
     [HttpGet("entries")]
@@ -33,17 +38,18 @@ public class StatsController : ControllerBase
         return Ok(result);
     }
 
-    // GET /api/stats/visitors?from=&to=&sala=
+    // GET /api/stats/visitors?from=&to=&sala=&q=
     [HttpGet("visitors")]
     public async Task<IActionResult> Visitors(
-        [FromQuery] DateTime? from, [FromQuery] DateTime? to, [FromQuery] string? sala)
+        [FromQuery] DateTime? from, [FromQuery] DateTime? to,
+        [FromQuery] string? sala, [FromQuery] string? q)
     {
         if (from == null || to == null)
             return BadRequest(new ErrorResponse { Error = "MISSING_RANGE", Message = "from and to are required." });
         if (to < from)
             return BadRequest(new ErrorResponse { Error = "INVALID_RANGE", Message = "to must be on or after from." });
 
-        var result = await _stats.GetVisitorsAsync(from.Value, to.Value, sala);
+        var result = await _stats.GetVisitorsAsync(from.Value, to.Value, sala, q);
         return Ok(result);
     }
 
@@ -52,6 +58,40 @@ public class StatsController : ControllerBase
     public async Task<IActionResult> Salas()
     {
         var result = await _stats.GetSalasAsync();
+        return Ok(result);
+    }
+
+    // GET /api/stats/visitors/{code}
+    [HttpGet("visitors/{code}")]
+    public async Task<IActionResult> VisitorProfile(string code)
+    {
+        var profile = await _stats.GetVisitorProfileAsync(code);
+        if (profile == null)
+            return NotFound(new ErrorResponse { Error = "NOT_FOUND", Message = "No entries found for this code." });
+
+        var client = await _clients.GetByCodeAsync(code);
+        if (client != null)
+        {
+            profile.Name = client.Name;
+            profile.Surname = client.LastName;
+            profile.DocumentType = client.DocumentType;
+            profile.DateOfBirth = client.DateOfBirth;
+            profile.Email = client.Email;
+            profile.Phone = client.Phone;
+        }
+
+        return Ok(profile);
+    }
+
+    // GET /api/stats/visitors/{code}/entries?page=&pageSize=
+    [HttpGet("visitors/{code}/entries")]
+    public async Task<IActionResult> VisitorEntries(
+        string code, [FromQuery] int page = 1, [FromQuery] int pageSize = 50)
+    {
+        page = page < 1 ? 1 : page;
+        pageSize = pageSize < 1 ? 1 : Math.Min(pageSize, MaxPageSize);
+
+        var result = await _stats.GetEntriesByCodeAsync(code, page, pageSize);
         return Ok(result);
     }
 }
