@@ -81,16 +81,12 @@ public class StatsService
             .GroupBy(v => v.Code)
             .Select(g =>
             {
-                var top = g
-                    .OrderByDescending(v => v.Count)
-                    .ThenByDescending(v => (v.Name + v.Surname).Length) // prefer the more complete spelling on ties
-                    .ThenBy(v => v.Name, StringComparer.Ordinal)        // deterministic final tiebreak
-                    .First();
+                var (name, surname) = PickDominantSpelling(g.Select(v => ((string?)v.Name, (string?)v.Surname, v.Count)));
                 return new VisitorDto
                 {
                     Code = g.Key,
-                    Name = top.Name ?? "",
-                    Surname = top.Surname ?? "",
+                    Name = name ?? "",
+                    Surname = surname ?? "",
                     EntryCount = g.Sum(v => v.Count),
                     FirstSeen = g.Min(v => v.FirstSeen),
                     LastSeen = g.Max(v => v.LastSeen)
@@ -108,12 +104,9 @@ public class StatsService
         // Same "dominant spelling" trick as GetVisitorsAsync: scanner data is noisy,
         // so the most frequent name/surname spelling is the display-name fallback
         // used when there's no registered Client record to prefer instead.
-        var dominant = rows
-            .GroupBy(r => new { r.Name, r.Surname })
-            .OrderByDescending(g => g.Count())
-            .ThenByDescending(g => (g.Key.Name + g.Key.Surname).Length)
-            .ThenBy(g => g.Key.Name, StringComparer.Ordinal)
-            .First().Key;
+        var dominant = PickDominantSpelling(
+            rows.GroupBy(r => new { r.Name, r.Surname })
+                .Select(g => ((string?)g.Key.Name, (string?)g.Key.Surname, Count: g.Count())));
 
         var bySala = rows
             .GroupBy(r => r.Evento)
@@ -139,4 +132,17 @@ public class StatsService
             .Distinct()
             .OrderBy(e => e)
             .ToListAsync();
+
+    // Scanner data is noisy: the same person can appear under several name/surname
+    // spellings. Given the observed variants and their occurrence counts, picks the
+    // most frequent one as the display-name representative — ties broken by the more
+    // complete spelling, then deterministically by name.
+    private static (string? Name, string? Surname) PickDominantSpelling(
+        IEnumerable<(string? Name, string? Surname, int Count)> variants) =>
+        variants
+            .OrderByDescending(v => v.Count)
+            .ThenByDescending(v => (v.Name + v.Surname)?.Length ?? 0)
+            .ThenBy(v => v.Name, StringComparer.Ordinal)
+            .Select(v => (v.Name, v.Surname))
+            .First();
 }
