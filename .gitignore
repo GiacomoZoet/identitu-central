@@ -486,3 +486,9 @@ $RECYCLE.BIN/
 
 # HTTP client files
 *.http
+
+# Database dumps — contain real personal data (names, DNIs, emails, birthdates).
+# Never commit these; keep them out of git history entirely.
+# Schema migrations in db/*.sql are safe and ARE tracked.
+id_access_control.sql
+*.sql.gz

@@ -21,7 +21,7 @@ name, surname, and code.
 - **Dashboard behavior:** Server-backed re-query (not client-side filtering of the
   already-loaded list), so it scales if a date range returns a large result set.
 - **Match rule:** Substring (`contains`), case-insensitive, matching first name OR
-  surname OR code. E.g. `fern` matches `FERNANDEZ`; `4840` matches DNI `48406869B`.
+  surname OR code. E.g. `fern` matches `FERNANDEZ`; `0000` matches DNI `00000000T`.
 - **No schema changes.** The MySQL schema is pre-existing and not EF-managed. The
   default `*_ci` collations make `LIKE %q%` case-insensitive at the DB level, and
   EF Core's `string.Contains` escapes `%`/`_` so user input cannot inject wildcards.

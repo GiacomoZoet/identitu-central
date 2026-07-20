@@ -10,7 +10,7 @@ function jsonRes(status: number, body: unknown) {
 }
 
 const profileBody = {
-  code: '48406869B', name: 'JOSE', surname: 'FERNANDEZ', documentType: 'DNI/NIF',
+  code: '00000000T', name: 'JOSE', surname: 'FERNANDEZ', documentType: 'DNI/NIF',
   dateOfBirth: '1986-03-16', email: 'jose@example.com', phone: '600123456',
   totalEntries: 3, firstSeen: '2026-01-01T09:00:00', lastSeen: '2026-01-03T09:00:00',
   bySala: [{ sala: 'Sala1', count: 2 }, { sala: 'Sala2', count: 1 }],
@@ -25,7 +25,7 @@ function stubApi(profileStatus = 200) {
   })
 }
 
-function mountView(code = '48406869B') {
+function mountView(code = '00000000T') {
   return mount(VisitorProfileView, {
     props: { code },
     global: { stubs: { RouterLink: RouterLinkStub } },
@@ -43,7 +43,7 @@ describe('VisitorProfileView', () => {
     await flushPromises()
 
     expect(wrapper.text()).toContain('JOSE FERNANDEZ')
-    expect(wrapper.text()).toContain('48406869B')
+    expect(wrapper.text()).toContain('00000000T')
     expect(wrapper.text()).toContain('16/03/1986')
     expect(wrapper.text()).toContain('jose@example.com')
     expect(wrapper.text()).toContain('3') // totalEntries
@@ -61,10 +61,10 @@ describe('VisitorProfileView', () => {
 
   it('fetches entries for the given code on mount', async () => {
     stubApi()
-    mountView('48406869B')
+    mountView('00000000T')
     await flushPromises()
 
     const entryCall = apiMock.mock.calls.map(c => c[0] as string).find(p => p.includes('/entries'))
-    expect(entryCall).toContain('/api/stats/visitors/48406869B/entries')
+    expect(entryCall).toContain('/api/stats/visitors/00000000T/entries')
   })
 })

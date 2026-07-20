@@ -115,7 +115,7 @@ public class StatsServiceTests
     {
         using var ctx = CreateContext();
         ctx.ControlStatics.AddRange(
-            Entry("48406869B", new DateTime(2026, 1, 1), "Sala1", name: "JOSE", surname: "FERNANDEZ"),
+            Entry("00000000T", new DateTime(2026, 1, 1), "Sala1", name: "JOSE", surname: "FERNANDEZ"),
             Entry("12345678Z", new DateTime(2026, 1, 2), "Sala1", name: "MARIA", surname: "LOPEZ"),
             Entry("99999999X", new DateTime(2026, 1, 3), "Sala1", name: "PEDRO", surname: "GARCIA"));
         await ctx.SaveChangesAsync();
@@ -124,13 +124,13 @@ public class StatsServiceTests
         var to = new DateTime(2026, 1, 31);
 
         var bySurname = await svc.GetVisitorsAsync(from, to, null, "fern");
-        Assert.Equal("48406869B", Assert.Single(bySurname).Code);
+        Assert.Equal("00000000T", Assert.Single(bySurname).Code);
 
         var byName = await svc.GetVisitorsAsync(from, to, null, "mar");
         Assert.Equal("12345678Z", Assert.Single(byName).Code);
 
-        var byCode = await svc.GetVisitorsAsync(from, to, null, "4840");
-        Assert.Equal("48406869B", Assert.Single(byCode).Code);
+        var byCode = await svc.GetVisitorsAsync(from, to, null, "0000");
+        Assert.Equal("00000000T", Assert.Single(byCode).Code);
     }
 
     [Fact]
@@ -138,7 +138,7 @@ public class StatsServiceTests
     {
         using var ctx = CreateContext();
         ctx.ControlStatics.AddRange(
-            Entry("48406869B", new DateTime(2026, 1, 1), "Sala1", name: "JOSE", surname: "FERNANDEZ"),
+            Entry("00000000T", new DateTime(2026, 1, 1), "Sala1", name: "JOSE", surname: "FERNANDEZ"),
             Entry("12345678Z", new DateTime(2026, 1, 2), "Sala1", name: "JOSE", surname: "GARCIA"));
         await ctx.SaveChangesAsync();
         var svc = new StatsService(ctx);
@@ -146,11 +146,11 @@ public class StatsServiceTests
         var to = new DateTime(2026, 1, 31);
 
         var match = await svc.GetVisitorsAsync(from, to, null, "jose fernandez");
-        Assert.Equal("48406869B", Assert.Single(match).Code);
+        Assert.Equal("00000000T", Assert.Single(match).Code);
 
         // order within the query shouldn't matter
         var reversed = await svc.GetVisitorsAsync(from, to, null, "fernandez jose");
-        Assert.Equal("48406869B", Assert.Single(reversed).Code);
+        Assert.Equal("00000000T", Assert.Single(reversed).Code);
     }
 
     [Fact]
@@ -159,13 +159,13 @@ public class StatsServiceTests
         using var ctx = CreateContext();
         // Visitor's only activity is outside the requested range.
         ctx.ControlStatics.Add(
-            Entry("48406869B", new DateTime(2025, 6, 1), "Sala1", name: "JOSE", surname: "FERNANDEZ"));
+            Entry("00000000T", new DateTime(2025, 6, 1), "Sala1", name: "JOSE", surname: "FERNANDEZ"));
         await ctx.SaveChangesAsync();
 
         var match = await new StatsService(ctx).GetVisitorsAsync(
             new DateTime(2026, 1, 1), new DateTime(2026, 1, 31), null, "fern");
 
-        Assert.Equal("48406869B", Assert.Single(match).Code);
+        Assert.Equal("00000000T", Assert.Single(match).Code);
     }
 
     [Fact]

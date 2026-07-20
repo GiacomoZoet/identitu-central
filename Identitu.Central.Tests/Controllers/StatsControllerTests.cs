@@ -34,19 +34,19 @@ public class StatsControllerTests
         using var ctx = CreateContext();
         ctx.ControlStatics.Add(new ControlStatic
         {
-            Code = "48406869B", Fecha = new DateTime(2026, 1, 1), Evento = "Sala1",
+            Code = "00000000T", Fecha = new DateTime(2026, 1, 1), Evento = "Sala1",
             Name = "JOSE", Surname = "FERNANDEZ"
         });
         ctx.Clients.Add(new Client
         {
-            Code = "48406869B", Name = "José", LastName = "Fernández Torrent",
+            Code = "00000000T", Name = "José", LastName = "Fernández Torrent",
             DocumentType = "DNI/NIF", Email = "jose@example.com", Phone = "600123456",
             DateOfBirth = new DateOnly(1986, 3, 16), Deleted = Client.NotDeletedSentinel
         });
         await ctx.SaveChangesAsync();
         var controller = new StatsController(new StatsService(ctx), new ClientService(ctx));
 
-        var result = await controller.VisitorProfile("48406869B");
+        var result = await controller.VisitorProfile("00000000T");
 
         var ok = Assert.IsType<OkObjectResult>(result);
         var profile = Assert.IsType<VisitorProfileDto>(ok.Value);
