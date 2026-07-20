@@ -19,9 +19,9 @@ public class AuthController : ControllerBase
 
     // POST /api/auth/token  (existing sala auth)
     [HttpPost("token")]
-    public IActionResult Token([FromBody] TokenRequest req)
+    public async Task<IActionResult> Token([FromBody] TokenRequest req)
     {
-        var token = _auth.ValidateAndGenerateToken(req.SalaId, req.ApiKey);
+        var token = await _auth.ValidateAndGenerateTokenAsync(req.ApiKey, req.SalaId);
 
         if (token == null)
             return Unauthorized(new ErrorResponse

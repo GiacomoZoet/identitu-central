@@ -59,7 +59,8 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("Owner", policy => policy.RequireClaim("role", "owner"));
 });
 
-builder.Services.AddSingleton<AuthService>();
+// Scoped, not singleton: AuthService depends on AppDbContext (scoped).
+builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<ClientService>();
 builder.Services.AddScoped<AccessService>();
 builder.Services.AddScoped<OwnerAuthService>();

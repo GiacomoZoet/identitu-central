@@ -10,7 +10,14 @@ public class AppDbContext : DbContext
     public DbSet<Persona> Personas => Set<Persona>();
     public DbSet<Entrada> Entradas => Set<Entrada>();
     public DbSet<Cambio> Cambios => Set<Cambio>();
+
+    // MySQL tables mapped via [Table]/[Column] attributes on the models, never
+    // created or altered by EF. Schema changes ship as SQL in db/.
     public DbSet<SalaCredential> SalaCredentials => Set<SalaCredential>();
+    public DbSet<Client> Clients => Set<Client>();
+    public DbSet<ControlStatic> ControlStatics => Set<ControlStatic>();
+    public DbSet<SystemUser> SystemUsers => Set<SystemUser>();
+    public DbSet<FingerSp> FingersSp => Set<FingerSp>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
