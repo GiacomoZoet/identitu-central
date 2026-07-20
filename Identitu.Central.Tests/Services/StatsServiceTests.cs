@@ -13,7 +13,7 @@ public class StatsServiceTests
             .Options);
 
     private static ControlStatic Entry(string code, DateTime fecha, string sala, string name = "N", string surname = "S") =>
-        new() { Code = code, Fecha = fecha, Evento = sala, Name = name, Surname = surname };
+        new() { Code = code, Fecha = fecha, Sala = sala, Name = name, Surname = surname };
 
     [Fact]
     public async Task GetEntries_FiltersByDateRangeInclusive()
@@ -199,7 +199,7 @@ public class StatsServiceTests
     }
 
     [Fact]
-    public async Task GetSalas_ReturnsDistinctSortedEventos()
+    public async Task GetSalas_ReturnsDistinctSortedSalas()
     {
         using var ctx = CreateContext();
         ctx.ControlStatics.AddRange(
@@ -211,6 +211,20 @@ public class StatsServiceTests
         var salas = await new StatsService(ctx).GetSalasAsync();
 
         Assert.Equal(new[] { "Sala1", "Sala2" }, salas);
+    }
+
+    [Fact]
+    public async Task GetSalas_ExcludesBlankSalaFromRowsPredatingMultiSala()
+    {
+        using var ctx = CreateContext();
+        ctx.ControlStatics.AddRange(
+            Entry("a", new DateTime(2026, 1, 1), "Sala1"),
+            Entry("b", new DateTime(2026, 1, 1), ""));
+        await ctx.SaveChangesAsync();
+
+        var salas = await new StatsService(ctx).GetSalasAsync();
+
+        Assert.Equal(new[] { "Sala1" }, salas);
     }
 
     [Fact]

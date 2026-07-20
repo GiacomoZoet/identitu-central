@@ -34,7 +34,7 @@ public class StatsControllerTests
         using var ctx = CreateContext();
         ctx.ControlStatics.Add(new ControlStatic
         {
-            Code = "00000000T", Fecha = new DateTime(2026, 1, 1), Evento = "Sala1",
+            Code = "00000000T", Fecha = new DateTime(2026, 1, 1), Sala = "Sala1",
             Name = "JOSE", Surname = "FERNANDEZ"
         });
         ctx.Clients.Add(new Client
@@ -62,7 +62,7 @@ public class StatsControllerTests
         using var ctx = CreateContext();
         ctx.ControlStatics.Add(new ControlStatic
         {
-            Code = "99999999X", Fecha = new DateTime(2026, 1, 1), Evento = "Sala1", Name = "PEDRO", Surname = "GARCIA"
+            Code = "99999999X", Fecha = new DateTime(2026, 1, 1), Sala = "Sala1", Name = "PEDRO", Surname = "GARCIA"
         });
         await ctx.SaveChangesAsync();
         var controller = new StatsController(new StatsService(ctx), new ClientService(ctx));
@@ -83,7 +83,7 @@ public class StatsControllerTests
         using var ctx = CreateContext();
         ctx.ControlStatics.Add(new ControlStatic
         {
-            Code = "a", Fecha = new DateTime(2026, 1, 1), Evento = "Sala1", Name = "N", Surname = "S"
+            Code = "a", Fecha = new DateTime(2026, 1, 1), Sala = "Sala1", Name = "N", Surname = "S"
         });
         await ctx.SaveChangesAsync();
         var controller = new StatsController(new StatsService(ctx), new ClientService(ctx));

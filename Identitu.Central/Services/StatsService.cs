@@ -6,6 +6,8 @@ namespace Identitu.Central.Services;
 
 public class StatsService
 {
+    private const int TopVisitorsLimit = 10;
+
     private readonly AppDbContext _db;
 
     public StatsService(AppDbContext db) => _db = db;
@@ -15,7 +17,7 @@ public class StatsService
     {
         var query = _db.ControlStatics.Where(c => c.Fecha >= from && c.Fecha <= to);
         if (!string.IsNullOrWhiteSpace(sala))
-            query = query.Where(c => c.Evento == sala);
+            query = query.Where(c => c.Sala == sala);
 
         var total = await query.CountAsync();
 
@@ -30,7 +32,7 @@ public class StatsService
                 Code = c.Code,
                 Name = c.Name,
                 Surname = c.Surname,
-                Sala = c.Evento,
+                Sala = c.Sala,
                 TipoDocumento = c.TipoDocumento,
                 Tipo = c.Tipo
             })
@@ -48,7 +50,7 @@ public class StatsService
             ? _db.ControlStatics.AsQueryable()
             : _db.ControlStatics.Where(c => c.Fecha >= from && c.Fecha <= to);
         if (!string.IsNullOrWhiteSpace(sala))
-            query = query.Where(c => c.Evento == sala);
+            query = query.Where(c => c.Sala == sala);
         // Each whitespace-separated term must match some column, so a "name surname"
         // query works even though name and surname live in different columns.
         foreach (var term in SearchQuery.Terms(q))
@@ -109,7 +111,7 @@ public class StatsService
                 .Select(g => ((string?)g.Key.Name, (string?)g.Key.Surname, Count: g.Count())));
 
         var bySala = rows
-            .GroupBy(r => r.Evento)
+            .GroupBy(r => r.Sala)
             .Select(g => new SalaCountDto { Sala = g.Key, Count = g.Count() })
             .OrderByDescending(s => s.Count)
             .ThenBy(s => s.Sala, StringComparer.Ordinal)
@@ -144,7 +146,7 @@ public class StatsService
                 Code = c.Code,
                 Name = c.Name,
                 Surname = c.Surname,
-                Sala = c.Evento,
+                Sala = c.Sala,
                 TipoDocumento = c.TipoDocumento,
                 Tipo = c.Tipo
             })
@@ -153,12 +155,136 @@ public class StatsService
         return new EntriesPage { Total = total, Page = page, PageSize = pageSize, Items = items };
     }
 
+    // Rows predating multi-sala support have a blank sala; they would otherwise
+    // show up as an unselectable empty option in the dashboard filter.
     public async Task<List<string>> GetSalasAsync() =>
         await _db.ControlStatics
-            .Select(c => c.Evento)
+            .Where(c => c.Sala != "")
+            .Select(c => c.Sala)
             .Distinct()
-            .OrderBy(e => e)
+            .OrderBy(s => s)
             .ToListAsync();
+
+    // Charts use a fixed trailing window of whole calendar months, independent of
+    // the tables' date-range picker. `asOf` is injectable so the window is testable
+    // without freezing the clock.
+    public async Task<OverviewDto> GetOverviewAsync(int months, string? sala, DateTime? asOf = null)
+    {
+        var (labels, start) = MonthWindow(months, asOf);
+
+        var query = _db.ControlStatics.Where(c => c.Fecha >= start);
+        if (!string.IsNullOrWhiteSpace(sala))
+            query = query.Where(c => c.Sala == sala);
+        var rows = await query.ToListAsync();
+
+        var index = labels
+            .Select((label, i) => (label, i))
+            .ToDictionary(x => x.label, x => x.i);
+
+        var totals = new int[labels.Count];
+        foreach (var r in rows)
+            totals[index[MonthLabel(r.Fecha)]]++;
+
+        var series = rows
+            .GroupBy(r => r.Sala)
+            .Select(g =>
+            {
+                var counts = new int[labels.Count];
+                foreach (var r in g)
+                    counts[index[MonthLabel(r.Fecha)]]++;
+                return new SalaSeriesDto { Sala = g.Key, Counts = counts.ToList() };
+            })
+            .OrderBy(s => s.Sala, StringComparer.Ordinal)
+            .ToList();
+
+        var salaTotals = rows
+            .GroupBy(r => r.Sala)
+            .Select(g => new SalaCountDto { Sala = g.Key, Count = g.Count() })
+            .OrderByDescending(s => s.Count)
+            .ThenBy(s => s.Sala, StringComparer.Ordinal)
+            .ToList();
+
+        var topVisitors = rows
+            .GroupBy(r => r.Code)
+            .Select(g =>
+            {
+                var (name, surname) = PickDominantSpelling(
+                    g.GroupBy(r => new { r.Name, r.Surname })
+                     .Select(v => ((string?)v.Key.Name, (string?)v.Key.Surname, Count: v.Count())));
+                return new TopVisitorDto
+                {
+                    Code = g.Key,
+                    Name = name ?? "",
+                    Surname = surname ?? "",
+                    Count = g.Count()
+                };
+            })
+            .OrderByDescending(v => v.Count)
+            .ThenBy(v => v.Code, StringComparer.Ordinal)
+            .Take(TopVisitorsLimit)
+            .ToList();
+
+        return new OverviewDto
+        {
+            Months = labels,
+            Totals = totals.ToList(),
+            Series = series,
+            SalaTotals = salaTotals,
+            TopVisitors = topVisitors
+        };
+    }
+
+    public async Task<VisitorActivityDto> GetVisitorActivityAsync(
+        string code, int months, DateTime? asOf = null)
+    {
+        var (labels, start) = MonthWindow(months, asOf);
+
+        var rows = await _db.ControlStatics
+            .Where(c => c.Code == code && c.Fecha >= start)
+            .ToListAsync();
+
+        var index = labels
+            .Select((label, i) => (label, i))
+            .ToDictionary(x => x.label, x => x.i);
+
+        var monthly = new int[labels.Count];
+        foreach (var r in rows)
+            monthly[index[MonthLabel(r.Fecha)]]++;
+
+        // Only non-zero cells: a full 7x24 grid would be 168 mostly-empty entries
+        // per response, and the heatmap renders absent cells as empty anyway.
+        var heatmap = rows
+            .GroupBy(r => new { Day = (int)r.Fecha.DayOfWeek, r.Fecha.Hour })
+            .Select(g => new HeatCellDto { Day = g.Key.Day, Hour = g.Key.Hour, Count = g.Count() })
+            .OrderBy(c => c.Day)
+            .ThenBy(c => c.Hour)
+            .ToList();
+
+        return new VisitorActivityDto
+        {
+            Months = labels,
+            MonthlyCounts = monthly.ToList(),
+            Heatmap = heatmap
+        };
+    }
+
+    // The trailing window of `months` whole calendar months ending with the month
+    // containing `asOf`, as "yyyy-MM" labels oldest first, plus the inclusive start
+    // instant callers filter on.
+    private static (List<string> Labels, DateTime Start) MonthWindow(int months, DateTime? asOf)
+    {
+        var now = asOf ?? DateTime.Now;
+        var firstOfCurrent = new DateTime(now.Year, now.Month, 1);
+        var start = firstOfCurrent.AddMonths(-(months - 1));
+
+        var labels = Enumerable.Range(0, months)
+            .Select(i => MonthLabel(start.AddMonths(i)))
+            .ToList();
+
+        return (labels, start);
+    }
+
+    private static string MonthLabel(DateTime d) => $"{d.Year:D4}-{d.Month:D2}";
 
     // Scanner data is noisy: the same person can appear under several name/surname
     // spellings. Given the observed variants and their occurrence counts, picks the
