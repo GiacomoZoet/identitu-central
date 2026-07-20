@@ -11,6 +11,7 @@ namespace Identitu.Central.Controllers;
 public class StatsController : ControllerBase
 {
     private const int MaxPageSize = 200;
+    private const int MaxMonths = 60;
     private readonly StatsService _stats;
     private readonly ClientService _clients;
 
@@ -82,6 +83,29 @@ public class StatsController : ControllerBase
 
         return Ok(profile);
     }
+
+    // GET /api/stats/overview?months=12&sala=
+    [HttpGet("overview")]
+    public async Task<IActionResult> Overview([FromQuery] int months = 12, [FromQuery] string? sala = null)
+    {
+        months = ClampMonths(months);
+        var overview = await _stats.GetOverviewAsync(months, sala);
+        return Ok(overview);
+    }
+
+    // GET /api/stats/visitors/{code}/activity?months=12
+    [HttpGet("visitors/{code}/activity")]
+    public async Task<IActionResult> VisitorActivity(string code, [FromQuery] int months = 12)
+    {
+        months = ClampMonths(months);
+        var activity = await _stats.GetVisitorActivityAsync(code, months);
+        return Ok(activity);
+    }
+
+    // A window is at least one month, and capped so a caller cannot ask the server
+    // to materialise an unbounded number of monthly buckets.
+    private static int ClampMonths(int months) =>
+        months < 1 ? 1 : Math.Min(months, MaxMonths);
 
     // GET /api/stats/visitors/{code}/entries?page=&pageSize=
     [HttpGet("visitors/{code}/entries")]

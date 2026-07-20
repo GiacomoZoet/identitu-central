@@ -13,6 +13,10 @@ function jsonRes(body: unknown) {
 function stubApi() {
   apiMock.mockImplementation((path: string) => {
     if (path.startsWith('/api/stats/salas')) return Promise.resolve(jsonRes(['Sala1']))
+    if (path.startsWith('/api/stats/overview'))
+      return Promise.resolve(
+        jsonRes({ months: [], totals: [], series: [], salaTotals: [], topVisitors: [] }),
+      )
     if (path.startsWith('/api/stats/entries')) return Promise.resolve(jsonRes({ items: [], total: 0 }))
     if (path.startsWith('/api/stats/visitors')) return Promise.resolve(jsonRes([]))
     return Promise.resolve(jsonRes(null))
@@ -68,6 +72,41 @@ describe('DashboardView visitor search', () => {
     expect(vc).toHaveLength(1)
     expect(vc[0]).not.toContain('q=')
     vi.useRealTimers()
+  })
+})
+
+describe('DashboardView sala filter', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    apiMock.mockReset()
+    stubApi()
+  })
+
+  it('re-queries entries and visitors as soon as a sala is picked, without Aplicar', async () => {
+    const wrapper = mount(DashboardView, { global: { stubs: { RouterLink: RouterLinkStub } } })
+    await flushPromises()
+    apiMock.mockClear()
+
+    await wrapper.find('select').setValue('Sala1')
+    await flushPromises()
+
+    expect(entryCalls().some(p => p.includes('sala=Sala1'))).toBe(true)
+    expect(visitorCalls().some(p => p.includes('sala=Sala1'))).toBe(true)
+  })
+
+  it('drops the sala param when switching back to all salas', async () => {
+    const wrapper = mount(DashboardView, { global: { stubs: { RouterLink: RouterLinkStub } } })
+    await flushPromises()
+
+    await wrapper.find('select').setValue('Sala1')
+    await flushPromises()
+    apiMock.mockClear()
+
+    await wrapper.find('select').setValue('')
+    await flushPromises()
+
+    expect(entryCalls()).not.toHaveLength(0)
+    expect(entryCalls().every(p => !p.includes('sala='))).toBe(true)
   })
 })
 

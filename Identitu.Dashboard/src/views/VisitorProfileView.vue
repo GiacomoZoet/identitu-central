@@ -56,6 +56,26 @@
 
       <section class="card panel">
         <header class="panel-head">
+          <h2>Visitas por mes</h2>
+          <span class="panel-note">últimos 12 meses</span>
+        </header>
+        <MonthlyTrendChart
+          :months="activity.months"
+          :values="activity.monthlyCounts"
+          label="Visitas"
+        />
+      </section>
+
+      <section class="card panel">
+        <header class="panel-head">
+          <h2>Franjas horarias</h2>
+          <span class="panel-note">día de la semana × hora</span>
+        </header>
+        <WeekHourHeatmap :cells="activity.heatmap" />
+      </section>
+
+      <section class="card panel">
+        <header class="panel-head">
           <h2>Historial</h2>
         </header>
         <div class="table-wrap">
@@ -77,6 +97,9 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { api } from '../api/client'
 import EntriesTable, { type Entry } from '../components/EntriesTable.vue'
+import MonthlyTrendChart from '../components/charts/MonthlyTrendChart.vue'
+import WeekHourHeatmap from '../components/charts/WeekHourHeatmap.vue'
+import type { HeatCell } from '../components/charts/chartData'
 
 const props = defineProps<{ code: string }>()
 
@@ -95,6 +118,9 @@ const page = ref(1)
 const pageSize = 50
 const busy = ref(false)
 const error = ref('')
+
+interface Activity { months: string[]; monthlyCounts: number[]; heatmap: HeatCell[] }
+const activity = ref<Activity>({ months: [], monthlyCounts: [], heatmap: [] })
 
 const pageCount = computed(() => Math.max(1, Math.ceil(total.value / pageSize)))
 
@@ -120,6 +146,13 @@ async function loadEntries() {
   total.value = ePage.total
 }
 
+async function loadActivity() {
+  const res = await api(`/api/stats/visitors/${props.code}/activity?months=12`)
+  // Same reasoning as the dashboard overview: the charts index into these
+  // arrays, so a null body must degrade to the empty shape, not reach render.
+  activity.value = (res.ok && (await res.json())) || { months: [], monthlyCounts: [], heatmap: [] }
+}
+
 async function run(work: () => Promise<void>) {
   busy.value = true
   error.value = ''
@@ -133,7 +166,7 @@ async function load() {
   notFound.value = false
   await run(async () => {
     await loadProfile()
-    if (!notFound.value) await loadEntries()
+    if (!notFound.value) await Promise.all([loadEntries(), loadActivity()])
   })
 }
 
