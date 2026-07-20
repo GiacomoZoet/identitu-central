@@ -199,6 +199,7 @@ Los campos `sex` (`M` | `F` | `X`, vacío si se desconoce, convención MRZ de OA
 | `GET` | `/api/stats/visitors/{code}/entries` | Historial completo de entradas de un visitante. |
 | `GET` | `/api/stats/overview` | Agregados para los gráficos del dashboard. |
 | `GET` | `/api/stats/visitors/{code}/activity` | Actividad de un visitante para sus gráficos. |
+| `GET` | `/api/stats/nationalities` | Códigos de nacionalidad en uso, para el desplegable. |
 
 ```
 GET /api/stats/entries?from=<ISO>&to=<ISO>&sala=<id>&page=1&pageSize=50
@@ -254,6 +255,12 @@ Reglas de validación y paginación:
   independiente del selector de fechas de las tablas.
 - `heatmap` solo devuelve las celdas con actividad; una rejilla completa serían 168
   celdas casi vacías por respuesta.
+- `sex` (`M`|`F`|`X`) y `nationality` (ISO alpha-2) filtran `/entries`, `/visitors` y
+  `/overview`. Se normalizan a mayúsculas, así que `?sex=m&nationality=es` vale. Un valor
+  inválido devuelve `400 INVALID_FILTER`; uno vacío se trata como «sin filtro».
+- **Filtrar por sexo o nacionalidad excluye a quien no tenga ficha de cliente.** Ambos
+  atributos viven en `clients`, no en el registro de accesos, así que quien solo ha sido
+  escaneado desaparece de los resultados filtrados. Sin filtros sí aparece.
 - `/api/stats/visitors/{code}` toma la actividad de `controlstatics` y enriquece los datos
   personales desde `clients`. Si no hay ninguna entrada para ese código, devuelve `404`
   aunque el cliente exista en el directorio.
@@ -638,6 +645,9 @@ El camino **owner → dashboard** está operativo de extremo a extremo: login de
 La autenticación de salas (`POST /api/auth/token` → `/api/clients/*`) ya tiene esquema:
 `db/2026-07-20-add-salacredentials.sql`. Ver *Cómo añadir una sala*.
 
+**Toda la suite de tests pasa**: 77 en el backend (`dotnet test`) y 50 en el frontend
+(`npm test`), y `npm run build` compila sin errores.
+
 ## Datos históricos sin sala
 
 `controlstatics` no tenía columna de sala: `StatsService` leía `evento`, que en realidad
@@ -674,33 +684,23 @@ las columnas que hoy se toman del cliente (`name`, `surname`, `fecha_nacimiento`
 `AppDbContext` declara `Personas`, `Entradas` y `Cambios`, que no tienen tabla en el
 esquema. Solo los usan los controladores heredados descritos más abajo.
 
-## Funcionalidad a medio implementar
+## Sin datos de sexo
 
-Queda **una** funcionalidad a medio implementar, desarrollada con TDD: los tests están
-escritos pero el código todavía no. Es el **filtrado por sexo y nacionalidad**. (Los
-gráficos del dashboard, que estaban en el mismo estado, ya están terminados.)
+El filtrado por sexo y nacionalidad está implementado, pero **la columna `sex` está vacía
+para todos los clientes**, así que filtrar por sexo devuelve siempre cero resultados. No es
+un fallo del filtro: no hay dato que filtrar.
 
-Consecuencias prácticas:
+La migración `db/2026-07-20-add-sex-nationality.sql` rellenó `nationality = 'ES'` para los
+titulares de DNI/NIF, pero el sexo no se puede deducir del tipo de documento y se dejó en
+blanco a propósito, en vez de adivinarlo.
 
-- **`dotnet test` no compila.** `Identitu.Central.Tests` referencia métodos que aún no
-  existen: `StatsService.GetNationalitiesAsync` y sobrecargas de `GetEntriesAsync` /
-  `GetVisitorsAsync` / `Overview` con parámetros de sexo y nacionalidad.
-  `Identitu.Central` (la aplicación) **sí** compila y arranca.
-  Para ejecutar el resto de la suite, aparta temporalmente
-  `StatsServiceFilterTests.cs`, `StatsControllerFilterTests.cs` y
-  `ClientServiceDemographicsTests.cs`: los **45** tests restantes pasan.
-- **7 tests del frontend fallan** en `src/views/DashboardDemographics.test.ts`, porque
-  `DashboardView.vue` todavía no incluye los controles `.sex-select` y
-  `.nationality-select`. Los otros **43** pasan.
-- **`npm run build` falla** por ese mismo archivo: `vue-tsc` da dos errores `TS2339`
-  (`sex` y `nationality` no existen aún en el store `dashboardFilters`). El resto del
-  código pasa la comprobación de tipos. `npm run dev` sí arranca, porque Vite no
-  type-checkea en desarrollo.
-- La migración `db/2026-07-20-add-sex-nationality.sql` **sí** está lista y se puede
-  aplicar: añade las columnas `sex` y `nationality` con sus índices y rellena `ES` para
-  los titulares de DNI/NIF.
+El dato existe en otro sitio: `controlstatics.mrz_string` guarda la MRZ leída del
+documento, y en el formato TD1 de OACI el carácter de sexo va en la segunda línea, justo
+detrás de la fecha de nacimiento y su dígito de control (`7503186M2911054ESP…` → `M`). Se
+podría rellenar `clients.sex` a partir de ahí para las personas con MRZ registrada. Queda
+pendiente: no está hecho.
 
-El diseño de esta funcionalidad está en `docs/design/`.
+Mientras tanto, el desplegable de sexo funciona pero no devolverá nada.
 
 ## Controladores heredados
 
