@@ -14,6 +14,9 @@ export const useDashboardFiltersStore = defineStore('dashboardFilters', () => {
   const sala = ref('')
   const q = ref('')
   const page = ref(1)
+  // '' means "todos" — no filter, rather than "match blanks".
+  const sex = ref('')
+  const nationality = ref('')
 
-  return { from, to, sala, q, page }
+  return { from, to, sala, q, page, sex, nationality }
 })

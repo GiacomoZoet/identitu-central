@@ -39,6 +39,20 @@
           <option v-for="s in salas" :key="s" :value="s">{{ s }}</option>
         </select>
       </label>
+      <label class="field">
+        <span>Sexo</span>
+        <select v-model="sex" class="input sex-select">
+          <option value="">Todos</option>
+          <option v-for="o in SEX_OPTIONS" :key="o.value" :value="o.value">{{ o.label }}</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Nacionalidad</span>
+        <select v-model="nationality" class="input nationality-select">
+          <option value="">Todas</option>
+          <option v-for="c in nationalities" :key="c" :value="c">{{ nationalityName(c) }}</option>
+        </select>
+      </label>
       <button class="btn btn-primary apply-btn" @click="apply" :disabled="busy">
         {{ busy ? 'Cargando…' : 'Aplicar' }}
       </button>
@@ -122,14 +136,16 @@ import MonthlyBySalaChart from '../components/charts/MonthlyBySalaChart.vue'
 import SalaBreakdownChart from '../components/charts/SalaBreakdownChart.vue'
 import TopVisitorsChart from '../components/charts/TopVisitorsChart.vue'
 import type { SalaCount, SalaSeries, TopVisitor } from '../components/charts/chartData'
+import { SEX_OPTIONS, nationalityName } from '../nationalities'
 import { useDashboardFiltersStore } from '../stores/dashboardFilters'
 
 // Filter selections live in a store (not local refs) so they survive
 // navigating away to a visitor profile and back.
-const { from, to, sala, q, page } = storeToRefs(useDashboardFiltersStore())
+const { from, to, sala, q, page, sex, nationality } = storeToRefs(useDashboardFiltersStore())
 const pageSize = 50
 
 const salas = ref<string[]>([])
+const nationalities = ref<string[]>([])
 const entries = ref<Entry[]>([])
 const visitors = ref<Visitor[]>([])
 const total = ref(0)
@@ -164,6 +180,15 @@ const fmtDate = (iso: string) => {
 function rangeParams() {
   const p = new URLSearchParams({ from: `${from.value}T00:00:00`, to: `${to.value}T23:59:59` })
   if (sala.value) p.set('sala', sala.value)
+  demographicParams(p)
+  return p
+}
+
+// Blank means "todos", so the param is omitted entirely rather than sent empty —
+// the API treats a blank value as absent, but omitting keeps the URLs readable.
+function demographicParams(p: URLSearchParams) {
+  if (sex.value) p.set('sex', sex.value)
+  if (nationality.value) p.set('nationality', nationality.value)
   return p
 }
 
@@ -191,6 +216,7 @@ async function loadVisitors() {
 async function loadOverview() {
   const op = new URLSearchParams({ months: '12' })
   if (sala.value) op.set('sala', sala.value)
+  demographicParams(op)
   const res = await api(`/api/stats/overview?${op}`)
   // Fall back to the empty shape on both a failed request and a null/malformed
   // body: the chart components index into these arrays, so a null here would
@@ -209,7 +235,14 @@ const load = () =>
 
 async function loadSalas() {
   const res = await api('/api/stats/salas')
-  if (res.ok) salas.value = await res.json()
+  if (res.ok) salas.value = (await res.json()) || []
+}
+
+// Built from the codes actually present on client records, so the dropdown never
+// offers a nationality that would return nothing.
+async function loadNationalities() {
+  const res = await api('/api/stats/nationalities')
+  if (res.ok) nationalities.value = (await res.json()) || []
 }
 
 function apply() { page.value = 1; load() }
@@ -228,7 +261,7 @@ watch(q, () => {
   searchTimer = setTimeout(() => run(loadVisitors), 300)
 })
 
-onMounted(() => { loadSalas(); load() })
+onMounted(() => { loadSalas(); loadNationalities(); load() })
 </script>
 
 <style scoped>
