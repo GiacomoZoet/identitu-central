@@ -1,5 +1,6 @@
 using Identitu.Central.Data;
 using Identitu.Central.DTOs;
+using Identitu.Central.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace Identitu.Central.Services;
@@ -12,12 +13,38 @@ public class StatsService
 
     public StatsService(AppDbContext db) => _db = db;
 
+    // Sex and nationality live on the client record, not on the access log, so a
+    // demographic filter resolves the matching codes through `clients` and narrows
+    // the log to them.
+    //
+    // A consequence worth knowing: filtering on a person attribute can only include
+    // people we hold that attribute for, so visitors who were only ever scanned --
+    // with no client record -- drop out entirely. That is intended; the alternative
+    // would leak unknown-demographic visitors into every filtered result. Unfiltered
+    // queries still return them.
+    private IQueryable<ControlStatic> ApplyDemographics(
+        IQueryable<ControlStatic> query, string? sex, string? nationality)
+    {
+        var hasSex = !string.IsNullOrWhiteSpace(sex);
+        var hasNationality = !string.IsNullOrWhiteSpace(nationality);
+        if (!hasSex && !hasNationality) return query;
+
+        var clients = _db.Clients.Where(c => c.Deleted == Client.NotDeletedSentinel);
+        if (hasSex) clients = clients.Where(c => c.Sex == sex);
+        if (hasNationality) clients = clients.Where(c => c.Nationality == nationality);
+
+        var codes = clients.Select(c => c.Code);
+        return query.Where(c => codes.Contains(c.Code));
+    }
+
     public async Task<EntriesPage> GetEntriesAsync(
-        DateTime from, DateTime to, string? sala, int page, int pageSize)
+        DateTime from, DateTime to, string? sala, int page, int pageSize,
+        string? sex = null, string? nationality = null)
     {
         var query = _db.ControlStatics.Where(c => c.Fecha >= from && c.Fecha <= to);
         if (!string.IsNullOrWhiteSpace(sala))
             query = query.Where(c => c.Sala == sala);
+        query = ApplyDemographics(query, sex, nationality);
 
         var total = await query.CountAsync();
 
@@ -41,7 +68,9 @@ public class StatsService
         return new EntriesPage { Total = total, Page = page, PageSize = pageSize, Items = items };
     }
 
-    public async Task<List<VisitorDto>> GetVisitorsAsync(DateTime from, DateTime to, string? sala, string? q = null)
+    public async Task<List<VisitorDto>> GetVisitorsAsync(
+        DateTime from, DateTime to, string? sala, string? q = null,
+        string? sex = null, string? nationality = null)
     {
         var searching = !string.IsNullOrWhiteSpace(q);
         // A search finds a visitor no matter when they were last seen, so the date
@@ -51,6 +80,7 @@ public class StatsService
             : _db.ControlStatics.Where(c => c.Fecha >= from && c.Fecha <= to);
         if (!string.IsNullOrWhiteSpace(sala))
             query = query.Where(c => c.Sala == sala);
+        query = ApplyDemographics(query, sex, nationality);
         // Each whitespace-separated term must match some column, so a "name surname"
         // query works even though name and surname live in different columns.
         foreach (var term in SearchQuery.Terms(q))
@@ -155,6 +185,16 @@ public class StatsService
         return new EntriesPage { Total = total, Page = page, PageSize = pageSize, Items = items };
     }
 
+    // Only the codes actually held on live client records, so the dashboard's
+    // nationality filter never offers an option that matches nothing.
+    public async Task<List<string>> GetNationalitiesAsync() =>
+        await _db.Clients
+            .Where(c => c.Deleted == Client.NotDeletedSentinel && c.Nationality != "")
+            .Select(c => c.Nationality)
+            .Distinct()
+            .OrderBy(n => n)
+            .ToListAsync();
+
     // Rows predating multi-sala support have a blank sala; they would otherwise
     // show up as an unselectable empty option in the dashboard filter.
     public async Task<List<string>> GetSalasAsync() =>
@@ -168,13 +208,16 @@ public class StatsService
     // Charts use a fixed trailing window of whole calendar months, independent of
     // the tables' date-range picker. `asOf` is injectable so the window is testable
     // without freezing the clock.
-    public async Task<OverviewDto> GetOverviewAsync(int months, string? sala, DateTime? asOf = null)
+    public async Task<OverviewDto> GetOverviewAsync(
+        int months, string? sala, DateTime? asOf = null,
+        string? sex = null, string? nationality = null)
     {
         var (labels, start) = MonthWindow(months, asOf);
 
         var query = _db.ControlStatics.Where(c => c.Fecha >= start);
         if (!string.IsNullOrWhiteSpace(sala))
             query = query.Where(c => c.Sala == sala);
+        query = ApplyDemographics(query, sex, nationality);
         var rows = await query.ToListAsync();
 
         var index = labels
